@@ -5,9 +5,20 @@
 (function (global) {
   'use strict';
   var SG = global.SG;
-  var canvas, ctx, scale = 1, offX = 0, offY = 0;
+  var canvas, ctx, scale = 1, offX = 0, offY = 0, dpr = 1, native = false;
   var safe = { t: 0, r: 0, b: 0, l: 0 };
   var safeProbe = null;
+  var rotateEl = null, fsAsked = false;
+  var bdKey = '', bdGrad = null, bdGlow = null, bdDots = null;
+  var themeId = '', themeT = null;
+
+  /* 视口：iOS 上 visualViewport 比 innerHeight 准（地址栏收起 / 工具栏） */
+  function viewSize() {
+    var vv = global.visualViewport;
+    var w = (vv && vv.width) || global.innerWidth || 1280;
+    var h = (vv && vv.height) || global.innerHeight || 720;
+    return { w: Math.round(w), h: Math.round(h) };
+  }
 
   /* 读取 iOS 刘海 / 圆角的安全区（env() 只能在 CSS 里读，用一个 0 尺寸探针取回来） */
   function readSafeArea() {
@@ -26,34 +37,77 @@
   }
 
   function resize() {
-    var native = SG.platform.needsOffset;
-    var dpr = Math.min(global.devicePixelRatio || 1, 2);
-    var vw = global.innerWidth || 1280, vh = global.innerHeight || 720;
+    native = !!SG.platform.needsOffset;
+    dpr = Math.min(global.devicePixelRatio || 1, 2);
+    var vs = viewSize();
+    var vw = Math.max(240, vs.w), vh = Math.max(240, vs.h);
     readSafeArea();
-    /* 画布避免被刘海 / 圆角 / 状态栏压住 */
-    var aw = Math.max(320, vw - safe.l - safe.r);
-    var ah = Math.max(240, vh - safe.t - safe.b);
+    /* 画布铺满整屏，内容（1280×720）等比居中，两侧留白由「场景延伸」补满 */
+    var aw = Math.max(200, vw - safe.l - safe.r);
+    var ah = Math.max(150, vh - safe.t - safe.b);
     scale = Math.min(aw / 1280, ah / 720);
     offX = safe.l + (aw - 1280 * scale) / 2;
     offY = safe.t + (ah - 720 * scale) / 2;
-    if (native) { canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr); }
-    else {
-      canvas.style.width = Math.round(1280 * scale) + 'px';
-      canvas.style.height = Math.round(720 * scale) + 'px';
-      canvas.width = Math.round(1280 * scale * dpr);
-      canvas.height = Math.round(720 * scale * dpr);
-      canvas.style.left = Math.round(offX) + 'px';
-      canvas.style.top = Math.round(offY) + 'px';
-    }
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    SG.viewport = { scale: scale, offX: offX, offY: offY, dpr: dpr };
+
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    canvas.style.left = '0px'; canvas.style.top = '0px';
+    canvas.style.width = '100%'; canvas.style.height = '100%';
+    applyTransform();
+    SG.viewport = { scale: scale, offX: offX, offY: offY, dpr: dpr, vw: vw, vh: vh };
+    bdKey = '';
+    syncRotate(vw, vh);
+  }
+
+  /* 逻辑坐标 (0,0) 对应屏幕上的 offX/offY（小游戏端由 render 内部平移，这里不再重复） */
+  function applyTransform() {
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
+  }
+
+  /* ---------- 竖屏提示：手机拿横过来才开打 ---------- */
+  var lastVertical = null;
+  function syncRotate(vw, vh) {
+    var vertical = vh > vw * 1.04;
+    /* 从竖屏转成横屏：允许下一次点击再要一次全屏 */
+    if (lastVertical === true && !vertical) fsAsked = false;
+    lastVertical = vertical;
+    if (!rotateEl) rotateEl = global.document.getElementById('rotate');
+    if (rotateEl) rotateEl.classList.toggle('show', vertical);
+  }
+
+  /* ---------- 当前画风主题（背景色取自同一套配色，保证风格统一） ---------- */
+  function themeNow() {
+    var sid = (SG.state && SG.state.style) || 'cozy';
+    if (themeId === sid && themeT) return themeT;
+    try { themeT = SG.makeUI(sid).T; } catch (e) { themeT = (SG.U && SG.U.T) || null; }
+    themeId = sid; bdKey = '';
+    return themeT;
+  }
+
+  /* ---------- 背景按 cover 铺满整屏：没有黑边，也不存在接缝 ---------- */
+  function paintBgCover(c) {
+    var W = canvas.width, H = canvas.height;
+    var T = themeNow();
+    if (T) { c.fillStyle = T.bg2 || T.bg1 || '#2b2432'; c.fillRect(0, 0, W, H); }
+    if (!SG.state || !SG.drawBg) return;
+    var cs = Math.max(W / 1280, H / 720);
+    var bx = (W - 1280 * cs) / 2, by = (H - 720 * cs) / 2;
+    c.save();
+    c.setTransform(cs, 0, 0, cs, bx, by);
+    try {
+      SG.U = SG.makeUI(SG.state.style);
+      SG._skipBg = false;
+      SG.drawBg(c, performance.now() / 1000);
+    } catch (e) {}
+    SG._skipBg = true;
+    c.restore();
   }
 
   function point(e) {
     var r = canvas.getBoundingClientRect();
     var cx = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
     var cy = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
-    return { x: (cx - r.left) / scale, y: (cy - r.top) / scale };
+    return { x: (cx - r.left - offX) / scale, y: (cy - r.top - offY) / scale };
   }
   function inRect(p, r) { return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
   function findRegion(p) {
@@ -90,9 +144,25 @@
     }
   }
 
+  /* 浏览器里第一次点屏幕就进全屏（安卓 Chrome/Edge 支持；iOS / 微信内不支持，静默跳过） */
+  function tryFullscreen() {
+    if (native || fsAsked) return;
+    fsAsked = true;
+    if (global.innerWidth < global.innerHeight) return;   /* 竖屏不抢全屏 */
+    var el = global.document && global.document.documentElement;
+    if (!el) return;
+    var fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn) return;
+    try {
+      var r = fn.call(el, { navigationUI: 'hide' });
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  }
+
   function onDown(e) {
     if (e.button !== undefined && e.button !== 0) return;
     ensureAudio();
+    tryFullscreen();
     var p = point(e);
     pointer.down = true; pointer.start = p; pointer.moved = false; pointer.region = findRegion(p);
     var s = SG.state;
@@ -425,8 +495,14 @@
     saveT += dt;
     if (saveT > 2) { saveT = 0; SG.save(); }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+    paintBgCover(ctx);
+    applyTransform();
     SG.render(ctx);
+    var csF = Math.max(canvas.width / 1280, canvas.height / 720);
+    ctx.save();
+    ctx.setTransform(csF, 0, 0, csF, (canvas.width - 1280 * csF) / 2, (canvas.height - 720 * csF) / 2);
     if (SG.postFx) SG.postFx(ctx);
+    ctx.restore();
     global.requestAnimationFrame(loop);
   }
 
@@ -435,6 +511,16 @@
     ctx = canvas.getContext('2d');
     resize();
     global.addEventListener('resize', resize);
+    /* 横竖屏切换 / 地址栏收起 / 进出全屏，都要重新算一次 */
+    global.addEventListener('orientationchange', function () {
+      setTimeout(resize, 120); setTimeout(resize, 420); setTimeout(resize, 900);
+    });
+    if (global.visualViewport) {
+      global.visualViewport.addEventListener('resize', resize);
+      global.visualViewport.addEventListener('scroll', resize);
+    }
+    global.document.addEventListener('fullscreenchange', function () { setTimeout(resize, 80); });
+    global.document.addEventListener('webkitfullscreenchange', function () { setTimeout(resize, 80); });
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);

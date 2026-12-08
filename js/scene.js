@@ -499,6 +499,7 @@
   }
 
   SG.drawBg = function (ctx, t) {
+    if (SG._skipBg) return;                 /* 铺满全屏的背景已单独画过 */
     var st = SG.state.style;
     var sd = (SG.styleById ? SG.styleById(st) : null);
     var fam = (sd && sd.bg) || 'garden';
@@ -1157,9 +1158,8 @@
     var s = SG.state, t = performance.now() / 1000;
     SG.U = SG.makeUI(s.style);
     SG.ui.regions = [];
-    ctx.clearRect(0, 0, 1280, 720);
+    if (!SG._skipBg) ctx.clearRect(0, 0, 1280, 720);   /* 铺满模式：整屏已在外面清过，这里别擦掉背景 */
     ctx.save();
-    if (SG.platform.needsOffset && SG.viewport) ctx.translate(SG.viewport.offX / SG.viewport.scale, SG.viewport.offY / SG.viewport.scale);
 
     if (s.home) {
       SG.drawBg(ctx, t);

@@ -2,7 +2,7 @@
  * 目标：装到手机主屏后，第二次打开可以完全离线启动。
  * 策略：安装时预缓存全部核心文件；请求走缓存优先，后台顺手更新。
  */
-const VERSION = 'v1.0.5';
+const VERSION = 'v1.0.6';
 const CACHE = 'slime-' + VERSION;
 
 const ASSETS = [
