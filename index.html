@@ -3,22 +3,44 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>史莱姆合成守卫战 V4 · 20 画风</title>
+<meta name="description" content="合成史莱姆、摆阵守路，20 套画风随时切换的横版合成塔防。" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="icon-192.png" />
 <meta name="theme-color" content="#5EC6E8" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png" />
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png" />
+<link rel="apple-touch-icon" sizes="120x120" href="icon-120.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<title>史莱姆合成守卫战 V4 · 20 画风</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="史莱姆守卫" />
+<meta name="format-detection" content="telephone=no" />
 <style>
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #2b2432; }
   body { display: flex; align-items: center; justify-content: center; }
   canvas { display: block; position: absolute; touch-action: none; }
   #loading { position: absolute; color: #fff; font: 600 18px/1.6 "PingFang SC","Microsoft YaHei",sans-serif; letter-spacing: 2px; }
+  /* iOS「添加到主屏幕」提示：只在 Safari 非全屏时出现，点一下即消失 */
+  #iosHint {
+    display: none; position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 50; max-width: 88vw;
+    padding: 11px 16px; border-radius: 999px;
+    background: rgba(27,23,48,.92); color: #fff; border: 1px solid rgba(255,255,255,.16);
+    font: 500 13px/1.45 "PingFang SC","Microsoft YaHei",sans-serif; letter-spacing: .5px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.35); backdrop-filter: blur(6px);
+    display: none; align-items: center; gap: 8px; -webkit-user-select: none; user-select: none;
+  }
+  #iosHint.show { display: flex; animation: iosIn .35s ease-out both; }
+  #iosHint b { color: #7FE0FF; font-weight: 700; }
+  @keyframes iosIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 </style>
 </head>
 <body>
 <canvas id="game" width="1280" height="720"></canvas>
 <div id="loading">LOADING…</div>
+<div id="iosHint">iPhone 想全屏玩？点 <b>分享</b> → <b>添加到主屏幕</b><span style="opacity:.55">（点此关闭）</span></div>
 <script src="js/styles.js"></script>
 <script src="js/config.js"></script>
 <script src="js/ad-units.js"></script>
@@ -30,5 +52,32 @@
 <script src="js/scene.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/main.js"></script>
+<script>
+/* ---------- PWA：离线缓存（装到主屏后断网也能玩） ---------- */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+
+/* ---------- iOS：首次用 Safari 打开时提示「添加到主屏幕」 ---------- */
+(function () {
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua);
+  var isSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS|MicroMessenger|QQ\//.test(ua);
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (!isIOS || !isSafari || standalone) return;
+  try { if (localStorage.getItem('iosHintOff') === '1') return; } catch (e) {}
+
+  var el = document.getElementById('iosHint');
+  setTimeout(function () { el.classList.add('show'); }, 2200);
+  el.addEventListener('click', function () {
+    el.classList.remove('show');
+    try { localStorage.setItem('iosHintOff', '1'); } catch (e) {}
+  });
+  setTimeout(function () { el.classList.remove('show'); }, 12000);
+})();
+</script>
 </body>
 </html>

@@ -165,6 +165,12 @@ fs.copyFileSync(path.join(root, 'index.html'), path.join(tapDir, 'index.html'));
 const tapWww = path.join(tapDir, 'www');
 copyDir(path.join(root, 'js'), path.join(tapWww, 'js'));
 fs.copyFileSync(path.join(root, 'index.html'), path.join(tapWww, 'index.html'));
+/* Service Worker：H5 / PWA 离线缓存（小游戏端不需要） */
+if (fs.existsSync(path.join(root, 'sw.js'))) {
+  fs.copyFileSync(path.join(root, 'sw.js'), path.join(tapDir, 'sw.js'));
+  fs.copyFileSync(path.join(root, 'sw.js'), path.join(tapWww, 'sw.js'));
+}
+
 /* PWA 图标：把 assets/icons/web 里的图拷进 H5 目录 */
 const webIconDir = path.join(root, 'assets/icons/web');
 const hasWebIcons = fs.existsSync(webIconDir);

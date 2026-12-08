@@ -79,6 +79,38 @@ node build-platforms.js      # 重新生成三端
 
 ---
 
+## 2.5 iPhone 怎么办（为什么没有「苹果 APP」）
+
+先把三件事说清楚：
+
+1. **iPhone 装不了 APK。** iOS 只认 IPA，IPA 必须用 Apple 开发者账号（$99/年，中国区 ¥688/年）的证书签名，签名工具是 Xcode（只能在 macOS 上跑，或用云端 macOS 机器）。
+2. **没有开发者账号也能出包，但装不上真机。** 只能出「模拟器包」，没法给别人玩。
+3. **TapTap 只分发安卓包。** TapTap 的 iPhone 客户端也装不了安卓游戏，所以「TapTap 上的苹果用户」这条路本身走不通。
+
+但 iPhone 玩家**现在就能玩**，而且体验接近原生 App —— 走 PWA：
+
+### iPhone 现在就能玩（0 成本、0 审核）
+
+1. iPhone 用 **Safari** 打开 https://aima-coder.github.io/slime-merge-guard/
+2. 点底部 **分享** → **添加到主屏幕**
+3. 桌面出现史莱姆图标，点开就是**全屏横版**（没有浏览器地址栏），第二次打开**断网也能玩**（已做离线缓存 `sw.js`）
+4. 存档、广告位、兑换码、图鉴全部照常
+
+这就是现在给 iPhone 用户的正式方案，已经在代码里做好了：`apple-touch-icon` 多尺寸、`black-translucent` 状态栏、`viewport-fit=cover` 刘海适配、`sw.js` 离线缓存。
+
+### 真上 App Store 需要什么
+
+| 项目 | 要求 |
+|---|---|
+| 开发者账号 | $99/年（中国区 ¥688/年），个人可申请 |
+| 构建环境 | macOS + Xcode（或 GitHub Actions 的 macOS runner） |
+| 中国区上架 | **游戏类必须版号**（比安卓渠道更严，没有例外） |
+| 海外区上架 | 不要版号，但要过 App Store 审核（内容、隐私、IAP 规则） |
+
+所以顺序建议：**先 PWA 收 iPhone 用户 → 国内安卓三端上线 → 有版号再补 App Store 中国区**。
+
+仓库里已备好 `.github/workflows/ios-build.yml`：等你有了开发者账号，把证书和描述文件塞进仓库 Secrets（`BUILD_CERT_BASE64`、`P12_PASSWORD`、`PROFILE_BASE64`、`TEAM_ID`），点一下就出 IPA，不用 Mac。
+
 ## 3. 资质清单（谁办、多久）
 
 | 材料 | 怎么办 | 周期 | 费用 |
