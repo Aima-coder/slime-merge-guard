@@ -722,7 +722,7 @@
   /* ---------------- 主循环 ---------------- */
   SG.update = function (dt) {
     var s = SG.state;
-    if (s.home || s.gameOver || s.paused || s.screen || s.stageClear) {
+    if (s.home || s.gameOver || s.paused || s.screen || s.stageClear || SG.ui.demoAd) {
       SG.updateFx(dt);
       return;
     }
@@ -1169,6 +1169,7 @@
       if (!s.unlockedStyles) s.unlockedStyles = { cozy: 1, pixel: 1, voxel: 1 };
       s.unlockedStyles[id] = 1;
       SG.setStyle(id);
+      if (SG.ui) { SG.ui.stylePick = false; SG.ui.scroll = 0; }   /* 解锁即收墙，别把人关在面板里 */
       SG.banner('解锁画风 · ' + st.name, '感谢支持，随时可以在设置里切换', st.theme.accent);
       SG.save();
     });

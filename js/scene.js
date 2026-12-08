@@ -1108,25 +1108,74 @@
       U.txt(ctx, s.banner.sub, bxx2, byy2 + 32, 9, T.soft, 'center', 600, false);
       ctx.restore();
     }
-    if (SG.ui.demoAd) drawDemoAd(ctx, t);
     if (s.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (s.flash * .35) + ')'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720); }
   }
 
-  function drawDemoAd(ctx, t) {
-    var U = SG.U, T = U.T;
-    ctx.fillStyle = 'rgba(30,24,20,.82)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
-    var ad = SG.ui.demoAd, prog = Math.min(1, ad.t / 4);
-    U.panel(ctx, 340, 168, 600, 384, {});
-    U.txt(ctx, '激励视频 · 演示位', 640, 214, 24, T.text, 'center', 800);
-    U.txt(ctx, '上架后自动接入平台激励视频，此处为 4 秒模拟', 640, 248, 12, T.soft, 'center', 600, false);
+  /* ============================================================
+   * 激励视频演示层（最顶层，永远盖在所有面板/弹窗之上）
+   * 之前它画在 drawOverlays 里，会被 stylePicker / 结算 / 失败面板盖住，
+   * 而点击又被 demoAd 分支拦死 → 点不到关闭、也退不出画风墙（死锁）。
+   * 现在由 main.js 在主循环最后调用，并自带全屏点击兜底：
+   * 点任何空白处 = 关闭（不给奖励），绝不会卡住。
+   * ============================================================ */
+  SG.drawAdLayer = function (ctx) {
+    var ad = SG.ui.demoAd;
+    if (!ad) return;
+    var U = SG.U, T = U.T, VW = SG.VW;
+    var t = performance.now() / 1000;
+    var dur = ad.dur || 4;
+    var prog = Math.min(1, ad.t / dur);
+    var done = prog >= 1;
+    var cx = VW / 2;
+
+    ctx.save();
+    SG.ui.regOX = 0;
+    /* 遮罩：直接按画布像素铺满整张屏（含 4:3 平板上下多出来的背景条、宽屏两侧），
+       这样任何尺寸下都不会漏边。画完立刻恢复变换。 */
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = 'rgba(16,12,10,.9)';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore();
+
+    var pw = Math.min(620, VW - 64), ph = 380;
+    var px = Math.round(cx - pw / 2), py = Math.round((720 - ph) / 2);
+
+    /* 全屏兜底：任何位置都能关（先注册，优先级低于下面的按钮） */
+    SG.ui.reg('demo-block', 0, 0, VW, 720);
+
+    /* 卡片 */
+    U.panel(ctx, px, py, pw, ph, {});
+    U.txt(ctx, '激励视频 · 演示位', cx, py + 44, 23, T.text, 'center', 800);
+    U.txt(ctx, '上架后会换成平台的激励视频，这里是 ' + dur + ' 秒模拟', cx, py + 74, 12, T.soft, 'center', 600, false);
+
+    /* 右上角 × */
+    var clx = px + pw - 40, cly = py + 14;
+    U.rect(ctx, clx - 15, cly - 15, 30, 30, 15, 'rgba(0,0,0,.16)', T.line, 1.2, { shadow: false });
+    U.txt(ctx, '✕', clx, cly + 1, 15, T.soft, 'center', 700, false);
+    SG.ui.reg('demo-close', clx - 22, cly - 22, 44, 44);
+
+    /* 一排史莱姆 */
     for (var i = 0; i < 6; i++) {
-      art().slime(ctx, 412 + i * 92, 336 + Math.sin(t * 3 + i) * 10, 25, (i * 13 + 3) % 100 + 1, { t: t, seed: i });
+      art().slime(ctx, cx - 230 + i * 92, py + 142 + Math.sin(t * 3 + i) * 9, 24, (i * 13 + 3) % 100 + 1, { t: t, seed: i });
     }
-    U.progress(ctx, 400, 420, 480, 16, prog, T.accent);
-    U.txt(ctx, prog >= 1 ? '即将发放奖励…' : '观看进度 ' + Math.round(prog * 100) + '%', 640, 462, 13, T.soft, 'center', 600, false);
-    SG.ui.reg('demo-close', 578, 486, 124, 32);
-    U.txt(ctx, prog >= 1 ? '领取奖励' : '关闭', 640, 503, 12, T.soft, 'center', 700, false);
-  }
+
+    /* 进度 */
+    U.progress(ctx, px + 60, py + 200, pw - 120, 14, prog, T.accent);
+    U.txt(ctx, done ? '奖励已就绪' : '观看进度 ' + Math.round(prog * 100) + '% · 还需 ' + Math.ceil(dur - ad.t) + ' 秒',
+      cx, py + 232, 13, done ? T.accent : T.soft, 'center', 600, false);
+
+    /* 主按钮：看满 4 秒才能领；没看完点它只提示，不会关掉（想走点空白/×） */
+    var bw = 240, bh = 46, bx = Math.round(cx - bw / 2), by = py + 262;
+    U.btn(ctx, 'demo-claim', bx, by, bw, bh, done ? '领取奖励' : '观看中… ' + Math.round(prog * 100) + '%',
+      { size: 15, disabled: !done, color: T.accent });
+
+    /* 底部：随时可走 */
+    U.txt(ctx, done ? '不想要奖励？点任意空白处关闭' : '不想等了？点任意空白处关闭（不发奖励）',
+      cx, py + ph - 30, 11, T.soft, 'center', 600, false);
+
+    ctx.restore();
+  };
 
   /* ============================================================
    * 主渲染
@@ -1217,5 +1266,9 @@
     ctx.restore();
   };
 
-  SG.ui.showDemoAd = function (cb) { SG.ui.demoAd = { t: 0, cb: cb, done: false }; };
+  /* 幂等：已经在播就不再重置，避免连点把进度刷回 0 */
+  SG.ui.showDemoAd = function (cb) {
+    if (SG.ui.demoAd) return;
+    SG.ui.demoAd = { t: 0, cb: cb, dur: 4 };
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

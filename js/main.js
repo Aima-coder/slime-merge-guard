@@ -269,13 +269,18 @@
     if (!id || id === 'modal-block') return;
     if (SG.audio) SG.audio.play('click');
 
-    /* ---- 广告演示 ---- */
+    /* ---- 广告演示 ----
+       只处理这一层：领奖（满 4 秒）、关闭（随时可走，不发奖励）。
+       空白处命中的是 demo-block，同样算关闭 —— 保证任何情况下都能退出。 */
     if (SG.ui.demoAd) {
-      if (id === 'demo-close') {
-        var ad = SG.ui.demoAd, ok = ad.t >= 4;
-        SG.ui.demoAd = null;
-        ad.cb && ad.cb(ok);
+      var ad = SG.ui.demoAd, dur = ad.dur || 4, ok = ad.t >= dur;
+      if (id === 'demo-claim') {
+        if (!ok) { SG.toast('再看 ' + Math.ceil(dur - ad.t) + ' 秒就能领奖励', '#B098D8'); return; }
+      } else if (id !== 'demo-close' && id !== 'demo-block') {
+        return;   /* 理论上不会走到：全屏 block 挡住了其它区域 */
       }
+      SG.ui.demoAd = null;
+      if (ad.cb) ad.cb(ok);
       return;
     }
 
@@ -292,6 +297,7 @@
 
     /* ---- 画风选择覆盖层（已改为首页立绘台，仅保留设置里的紧急入口） ---- */
     if (SG.ui.stylePick) {
+      if (id === 'style-close') { SG.ui.stylePick = false; SG.ui.scroll = 0; return; }
       if (id && id.indexOf('style-') === 0) {
         var sid = id.slice(6);
         if (SG.styleUnlocked(sid)) {
@@ -527,6 +533,7 @@
     applyTransform();
     SG.render(ctx);
     if (SG.postFx) SG.postFx(ctx);
+    if (SG.drawAdLayer) SG.drawAdLayer(ctx);   /* 广告永远最顶层，不会被任何面板盖住 */
     global.requestAnimationFrame(loop);
   }
 
@@ -554,7 +561,11 @@
     document.addEventListener('keydown', function (e) {
       var s = SG.state;
       if (e.key === 'Escape') {
-        if (SG.ui.stylePick) SG.ui.stylePick = false;
+        if (SG.ui.demoAd) {   /* 广告层最高优先，Esc 直接关（不发奖励） */
+          var ad = SG.ui.demoAd; SG.ui.demoAd = null;
+          if (ad.cb) ad.cb(ad.t >= (ad.dur || 4));
+        }
+        else if (SG.ui.stylePick) SG.ui.stylePick = false;
         else if (s.screen) s.screen = '';
         else if (s.paused) SG.togglePause();
       }

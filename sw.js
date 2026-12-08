@@ -1,8 +1,8 @@
 /* 史莱姆合成守卫战 · Service Worker
  * 目标：装到手机主屏后，第二次打开可以完全离线启动。
- * 策略：安装时预缓存全部核心文件；请求走缓存优先，后台顺手更新。
+ * 策略：图片缓存优先（不常变）；HTML/JS 网络优先（改了代码立刻生效，离线回退缓存）
  */
-const VERSION = 'v1.0.7';
+const VERSION = 'v1.0.9';
 const CACHE = 'slime-' + VERSION;
 
 const ASSETS = [
@@ -51,22 +51,30 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) {
-        /* 缓存命中：后台静默更新，下次生效 */
-        fetch(req).then((res) => {
+  const isImg = /\.(png|jpe?g|webp|gif|svg|ico)$/i.test(url.pathname);
+
+  if (isImg) {
+    /* 图片：缓存优先（体积大、不常改） */
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((hit) => {
+        if (hit) return hit;
+        return fetch(req).then((res) => {
           if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
-        }).catch(() => {});
-        return hit;
-      }
-      return fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+          return res;
+        }).catch(() => hit);
+      })
+    );
+    return;
+  }
+
+  /* 页面与脚本：网络优先 —— 修了 bug 玩家刷新一次就能拿到，
+     断网/弱网再回退到缓存，保证离线可玩。 */
+  e.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+      return res;
+    }).catch(() =>
+      caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html'))
+    )
   );
 });

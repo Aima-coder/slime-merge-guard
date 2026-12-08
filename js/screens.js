@@ -1066,10 +1066,10 @@
     });
     U.txt(ctx, '免费 3 套 · 其余 17 套各看一次广告即可永久解锁（不影响存档与排行）',
       640, 652, 10, T.soft, 'center', 600, false);
-    // 首次进入：给一个明确入口
-    if (!s.stylePicked) {
-      U.btn(ctx, 'style-cozy', 500, 664, 280, 0, '', { color: T.accent, size: 1 });
-    }
+    /* 右上角关闭：手机上没 Esc，必须给一个随时能退出的按钮 */
+    U.rect(ctx, 1152, 58, 30, 30, 15, T.field, T.line, 1.2, { shadow: false });
+    U.txt(ctx, '✕', 1167, 74, 14, T.soft, 'center', 700, false);
+    SG.ui.reg('style-close', 1140, 48, 52, 50);
   }
 
   /* ============================================================
