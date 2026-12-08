@@ -16,7 +16,10 @@
   SG.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   SG.CONFIG = {
-    W: 1280, H: 720,
+    /* 设计基准：横版 1334×750（≈16:9）。
+       内部绘制沿用 720 高为 1 个单位制，1334/750 ≈ 1280/720，
+       渲染时按屏幕高度等比放大，宽度随屏幕比例动态延伸。 */
+    W: 1334, H: 750,
     SLOT_COST_BASE: 30, SLOT_COST_STEP: 15, SLOT_CD: 60,
     MAX_STAGE: 100,
     SAVE_KEY: 'slime_merge_guard_v4_save',

@@ -7,6 +7,8 @@
   var SG = global.SG = global.SG || {};
   var L = SG.LAYOUT;
   var R = SG.SCENE_RECT;
+  SG.VW = SG.VW || (1334 * 720 / 750);          /* 动态逻辑宽度，由 main.js 的 resize 实时更新 */
+  SG.ui = SG.ui || {};
 
   SG.ui = SG.ui || {};
   SG.ui.regions = [];
@@ -24,7 +26,11 @@
   SG.ui.mailSel = '';
   SG.ui.galleryStyle = null;
   SG.ui.reg = function (id, x, y, w, h, data) {
-    this.regions.push({ id: id, x: x, y: y, w: w, h: h, data: data });
+    var ox = this.regOX || 0;
+    if (id === 'modal-block') {          /* 遮罩永远盖满整个屏幕 */
+      x = -(SG.ui.cx || 0); w = SG.VW; ox = 0;
+    }
+    this.regions.push({ id: id, x: x + ox, y: y, w: w, h: h, data: data });
   };
 
   function art() { return SG.artOf(SG.state.style); }
@@ -56,7 +62,7 @@
     g.addColorStop(.40, T.bg1);
     g.addColorStop(.72, T.bg2);
     g.addColorStop(1, T.sky3);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SG.VW, 720);
 
     // 柔光
     var sg = ctx.createRadialGradient(1040, 60, 10, 1040, 60, 300);
@@ -74,8 +80,8 @@
     ctx.moveTo(0, 500);
     ctx.quadraticCurveTo(220, 408, 430, 486);
     ctx.quadraticCurveTo(660, 556, 900, 470);
-    ctx.quadraticCurveTo(1120, 396, 1280, 470);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(1120, 396, SG.VW, 470);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = T.hill1; ctx.fill();
 
     // 中景丘陵
@@ -83,16 +89,16 @@
     ctx.moveTo(0, 570);
     ctx.quadraticCurveTo(260, 498, 520, 566);
     ctx.quadraticCurveTo(820, 640, 1080, 552);
-    ctx.quadraticCurveTo(1190, 516, 1280, 556);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(1190, 516, SG.VW, 556);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = T.hill2; ctx.fill();
 
     // 湖面
     ctx.beginPath();
     ctx.moveTo(0, 606);
     ctx.quadraticCurveTo(320, 586, 700, 612);
-    ctx.quadraticCurveTo(1000, 632, 1280, 600);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(1000, 632, SG.VW, 600);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = hexA(T.blue, .34); ctx.fill();
     ctx.save(); ctx.globalAlpha = .42; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
     for (var i = 0; i < 5; i++) {
@@ -108,8 +114,8 @@
     ctx.beginPath();
     ctx.moveTo(0, 648);
     ctx.quadraticCurveTo(300, 618, 640, 650);
-    ctx.quadraticCurveTo(980, 678, 1280, 640);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(980, 678, SG.VW, 640);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = T.hill3; ctx.fill();
 
     // 小树
@@ -126,7 +132,7 @@
     tree(96, 690, 62); tree(1204, 682, 56);
     ctx.fillStyle = hexA(T.white, .35);
     for (var f = 0; f < 26; f++) {
-      var fx = (f * 137 + 40) % 1280, fy = 686 + (f % 4) * 9;
+      var fx = (f * 137 + 40) % SG.VW, fy = 686 + (f % 4) * 9;
       ctx.beginPath(); ctx.arc(fx, fy, 2.4, 0, Math.PI * 2); ctx.fill();
     }
   }
@@ -134,7 +140,7 @@
   /* ---------- 像素天空 ---------- */
   function bgPixel(ctx, T, t) {
     var bands = [SG.shade(T.bg2, 14), T.bg2, SG.shade(T.bg2, 20), T.sky3];
-    for (var b = 0; b < 4; b++) { ctx.fillStyle = bands[b]; ctx.fillRect(0, b * 120, 1280, 122); }
+    for (var b = 0; b < 4; b++) { ctx.fillStyle = bands[b]; ctx.fillRect(0, b * 120, SG.VW, 122); }
     ctx.fillStyle = SG.shade(T.gold, 30); ctx.fillRect(1070, 44, 44, 44);
     ctx.fillStyle = T.gold; ctx.fillRect(1080, 54, 24, 24);
     [[150, 92], [660, 66], [980, 128]].forEach(function (c, i) {
@@ -152,9 +158,9 @@
       ctx.fillStyle = SG.shade(T.hill2, 16);
       ctx.fillRect(mx + 10, 520 - mh + 20, 60, 12);
     }
-    ctx.fillStyle = T.hill3; ctx.fillRect(0, 596, 1280, 124);
+    ctx.fillStyle = T.hill3; ctx.fillRect(0, 596, SG.VW, 124);
     ctx.fillStyle = SG.shade(T.hill3, 14);
-    for (var k = 0; k < 42; k++) ctx.fillRect((k * 54) % 1280, 600 + (k % 3) * 24, 28, 10);
+    for (var k = 0; k < 42; k++) ctx.fillRect((k * 54) % SG.VW, 600 + (k % 3) * 24, 28, 10);
     ctx.fillStyle = SG.shade(T.dirt, -10);
     ctx.fillRect(90, 640, 22, 56); ctx.fillRect(1180, 648, 20, 52);
     ctx.fillStyle = T.hill2; ctx.fillRect(58, 600, 88, 44); ctx.fillRect(1150, 610, 80, 40);
@@ -164,7 +170,7 @@
   function bgVoxel(ctx, T, t) {
     var g = ctx.createLinearGradient(0, 0, 0, 600);
     g.addColorStop(0, T.bg1); g.addColorStop(.6, T.bg2); g.addColorStop(1, T.sky3);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 600);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SG.VW, 600);
     [[140, 80], [640, 58], [1000, 118]].forEach(function (c, i) {
       var cx = Math.round(c[0] + Math.sin(t * .12 + i) * 8), cy = c[1];
       ctx.fillStyle = 'rgba(255,255,255,.94)';
@@ -183,13 +189,13 @@
       for (var q = 0; q < 9; q++) ctx.fillRect(mx + 8 + q * 22, top + 40 + ((q * 7) % 4) * 22, 16, 12);
     }
     var gy = 596;
-    ctx.fillStyle = T.hill2; ctx.fillRect(0, gy, 1280, 26);
-    ctx.fillStyle = T.hill1; ctx.fillRect(0, gy, 1280, 10);
-    ctx.fillStyle = T.dirt; ctx.fillRect(0, gy + 26, 1280, 124);
+    ctx.fillStyle = T.hill2; ctx.fillRect(0, gy, SG.VW, 26);
+    ctx.fillStyle = T.hill1; ctx.fillRect(0, gy, SG.VW, 10);
+    ctx.fillStyle = T.dirt; ctx.fillRect(0, gy + 26, SG.VW, 124);
     ctx.fillStyle = 'rgba(255,255,255,.10)';
-    for (var d = 0; d < 64; d++) ctx.fillRect((d * 43 + 7) % 1280, gy + 32 + ((d * 13) % 5) * 20, 18, 10);
+    for (var d = 0; d < 64; d++) ctx.fillRect((d * 43 + 7) % SG.VW, gy + 32 + ((d * 13) % 5) * 20, 18, 10);
     ctx.fillStyle = 'rgba(0,0,0,.10)';
-    for (var d2 = 0; d2 < 40; d2++) ctx.fillRect((d2 * 79 + 20) % 1280, gy + 44 + ((d2 * 17) % 5) * 18, 14, 8);
+    for (var d2 = 0; d2 < 40; d2++) ctx.fillRect((d2 * 79 + 20) % SG.VW, gy + 44 + ((d2 * 17) % 5) * 18, 14, 8);
     function oak(tx, ty) {
       ctx.fillStyle = T.dirt; ctx.fillRect(tx - 8, ty - 44, 16, 44);
       ctx.fillStyle = SG.shade(T.dirt, -26); ctx.fillRect(tx - 8, ty - 44, 4, 44);
@@ -206,7 +212,7 @@
     g.addColorStop(0, SG.shade(T.bg1, -14));
     g.addColorStop(.5, T.bg1);
     g.addColorStop(1, T.bg2);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SG.VW, 720);
 
     // 月光
     var mg = ctx.createRadialGradient(1040, 120, 8, 1040, 120, 260);
@@ -224,15 +230,15 @@
     ctx.lineWidth = 1.2;
     for (var i = 0; i < 46; i++) {
       var y0 = 20 + i * 13;
-      ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(1280, y0 - 30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(SG.VW, y0 - 30); ctx.stroke();
     }
     ctx.restore();
 
     // 雾带
     ctx.fillStyle = hexA(T.white, .07);
-    ctx.fillRect(0, 420, 1280, 54);
+    ctx.fillRect(0, 420, SG.VW, 54);
     ctx.fillStyle = hexA(T.white, .05);
-    ctx.fillRect(0, 470, 1280, 30);
+    ctx.fillRect(0, 470, SG.VW, 30);
 
     // 枯枝剪影
     function deadTree(tx, ty, sc, dir) {
@@ -257,8 +263,8 @@
     ctx.beginPath();
     ctx.moveTo(0, 648);
     ctx.quadraticCurveTo(320, 626, 640, 652);
-    ctx.quadraticCurveTo(960, 676, 1280, 644);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(960, 676, SG.VW, 644);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = SG.shade(T.hill1, -10); ctx.fill();
     ctx.strokeStyle = hexA(T.inkStrong, .5); ctx.lineWidth = 2.5; ctx.stroke();
   }
@@ -267,7 +273,7 @@
   function bgStreet(ctx, T, t) {
     var g = ctx.createLinearGradient(0, 0, 0, 640);
     g.addColorStop(0, T.bg1); g.addColorStop(.55, T.bg2); g.addColorStop(1, T.sky3);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SG.VW, 720);
 
     // 放射光
     ctx.save();
@@ -306,13 +312,13 @@
       }
     }
     // 背景薄雾：把城市推远，前景 UI 才坐得住
-    ctx.fillStyle = hexA(T.bg2, .30); ctx.fillRect(0, 0, 1280, 620);
+    ctx.fillStyle = hexA(T.bg2, .30); ctx.fillRect(0, 0, SG.VW, 620);
     // 地面
-    ctx.fillStyle = SG.shade(T.field, -6); ctx.fillRect(0, 620, 1280, 100);
-    ctx.fillStyle = T.ink; ctx.fillRect(0, 618, 1280, 5);
+    ctx.fillStyle = SG.shade(T.field, -6); ctx.fillRect(0, 620, SG.VW, 100);
+    ctx.fillStyle = T.ink; ctx.fillRect(0, 618, SG.VW, 5);
     ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = T.gold; ctx.lineWidth = 5;
     ctx.setLineDash([34, 26]);
-    ctx.beginPath(); ctx.moveTo(0, 676); ctx.lineTo(1280, 676); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 676); ctx.lineTo(SG.VW, 676); ctx.stroke();
     ctx.restore();
   }
 
@@ -320,7 +326,7 @@
   function bgPaper(ctx, T, t) {
     var g = ctx.createLinearGradient(0, 0, 0, 520);
     g.addColorStop(0, SG.shade(T.bg1, 18)); g.addColorStop(1, T.bg2);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SG.VW, 720);
 
     // 层叠纸片山（每层：纸边 + 硬投影）
     var layers = [
@@ -333,7 +339,7 @@
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(-20, L2.y);
-      for (var x2 = 0; x2 <= 1280; x2 += 40) {
+      for (var x2 = 0; x2 <= SG.VW; x2 += 40) {
         var yy2 = L2.y - Math.sin(x2 / 190 + L2.ph) * L2.amp - Math.sin(x2 / 70 + L2.ph * 2) * 8;
         ctx.lineTo(x2, yy2);
       }
@@ -350,7 +356,7 @@
     ctx.save(); ctx.globalAlpha = .05; ctx.strokeStyle = T.ink; ctx.lineWidth = 1;
     for (var p2 = 0; p2 < 70; p2++) {
       var py2 = (p2 * 37) % 720;
-      ctx.beginPath(); ctx.moveTo(0, py2); ctx.lineTo(1280, py2 + 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, py2); ctx.lineTo(SG.VW, py2 + 2); ctx.stroke();
     }
     ctx.restore();
 
@@ -374,7 +380,7 @@
   function bgDiorama(ctx, T, t) {
     var g = ctx.createLinearGradient(0, 0, 0, 640);
     g.addColorStop(0, SG.shade(T.bg1, 20)); g.addColorStop(.6, T.bg1); g.addColorStop(1, T.bg2);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SG.VW, 720);
 
     // 太阳 + 光晕
     var sunX = 1010, sunY = 130;
@@ -401,19 +407,19 @@
     ctx.beginPath();
     ctx.moveTo(0, 596);
     ctx.quadraticCurveTo(300, 552, 640, 594);
-    ctx.quadraticCurveTo(980, 632, 1280, 586);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(980, 632, SG.VW, 586);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = T.hill2; ctx.fill();
 
     // 前景台地
     ctx.beginPath();
     ctx.moveTo(0, 660);
     ctx.quadraticCurveTo(320, 634, 660, 664);
-    ctx.quadraticCurveTo(980, 690, 1280, 654);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(980, 690, SG.VW, 654);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = T.hill3; ctx.fill();
     ctx.fillStyle = hexA(SG.shade(T.hill3, 20), .5);
-    ctx.fillRect(0, 660, 1280, 5);
+    ctx.fillRect(0, 660, SG.VW, 5);
 
     // 低细节树（两个色块的锥/球）
     function dTree(tx, ty, sc) {
@@ -430,7 +436,7 @@
     ctx.save();
     for (var i = 0; i < 22; i++) {
       var a2 = t * .3 + i * 1.7;
-      var px2 = (i * 137 + 60) % 1280 + Math.sin(a2) * 14;
+      var px2 = (i * 137 + 60) % SG.VW + Math.sin(a2) * 14;
       var py2 = 80 + ((i * 71) % 520) + Math.cos(a2 * .8) * 10;
       var rr2 = 2 + (i % 4) * 1.6;
       ctx.beginPath(); ctx.arc(px2, py2, rr2, 0, Math.PI * 2);
@@ -443,7 +449,7 @@
   function bgComic(ctx, T, t) {
     var g = ctx.createLinearGradient(0, 0, 0, 640);
     g.addColorStop(0, T.bg1); g.addColorStop(1, T.bg2);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SG.VW, 720);
 
     // 放射线
     ctx.save();
@@ -459,7 +465,7 @@
     ctx.save();
     for (var gy2 = 300; gy2 < 660; gy2 += 14) {
       var dens = (gy2 - 300) / 360;
-      for (var gx2 = 0; gx2 < 1280; gx2 += 14) {
+      for (var gx2 = 0; gx2 < SG.VW; gx2 += 14) {
         if (((gx2 / 14) + (gy2 / 14)) % 2 > 0) continue;
         if ((gx2 * 7 + gy2 * 13) % 100 > dens * 70) continue;
         ctx.beginPath(); ctx.arc(gx2, gy2, 1.2 + dens * 2.2, 0, Math.PI * 2);
@@ -472,16 +478,16 @@
     ctx.beginPath();
     ctx.moveTo(0, 560);
     ctx.quadraticCurveTo(280, 486, 560, 548);
-    ctx.quadraticCurveTo(860, 616, 1280, 540);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(860, 616, SG.VW, 540);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = T.hill2; ctx.fill();
     ctx.strokeStyle = T.ink; ctx.lineWidth = 5; ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(0, 646);
     ctx.quadraticCurveTo(320, 616, 640, 650);
-    ctx.quadraticCurveTo(980, 680, 1280, 640);
-    ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.quadraticCurveTo(980, 680, SG.VW, 640);
+    ctx.lineTo(SG.VW, 720); ctx.lineTo(0, 720); ctx.closePath();
     ctx.fillStyle = T.hill3; ctx.fill();
     ctx.strokeStyle = T.ink; ctx.lineWidth = 5; ctx.stroke();
 
@@ -499,7 +505,7 @@
   }
 
   SG.drawBg = function (ctx, t) {
-    if (SG._skipBg) return;                 /* 铺满全屏的背景已单独画过 */
+    if (SG._skipBg) return;                 /* 窄屏：背景已由 cover 层画过 */
     var st = SG.state.style;
     var sd = (SG.styleById ? SG.styleById(st) : null);
     var fam = (sd && sd.bg) || 'garden';
@@ -520,24 +526,25 @@
   function drawTop(ctx, s, t) {
     var U = SG.U, T = U.T;
     if (T.style === 'soft') {
-      U.rect(ctx, 0, 0, 1280, 64, 0, hexA(T.panel, .95), T.line, T.bw || 2, { shadow: false });
-      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(0, 62, 1280, 2);
+      U.rect(ctx, 0, 0, SG.VW, 64, 0, hexA(T.panel, .95), T.line, T.bw || 2, { shadow: false });
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(0, 62, SG.VW, 2);
     } else if (T.style === 'hard') {
-      ctx.fillStyle = '#2A2038'; ctx.fillRect(0, 0, 1280, 66);
-      ctx.fillStyle = T.panel; ctx.fillRect(0, 0, 1280, 60);
-      ctx.fillStyle = 'rgba(255,255,255,.30)'; ctx.fillRect(0, 0, 1280, 4);
-      ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(0, 56, 1280, 4);
+      ctx.fillStyle = '#2A2038'; ctx.fillRect(0, 0, SG.VW, 66);
+      ctx.fillStyle = T.panel; ctx.fillRect(0, 0, SG.VW, 60);
+      ctx.fillStyle = 'rgba(255,255,255,.30)'; ctx.fillRect(0, 0, SG.VW, 4);
+      ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(0, 56, SG.VW, 4);
     } else {
-      ctx.fillStyle = '#8E8E8E'; ctx.fillRect(0, 0, 1280, 64);
-      ctx.fillStyle = '#B8B8B8'; ctx.fillRect(0, 0, 1280, 56);
-      ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(0, 0, 1280, 4);
-      ctx.fillStyle = 'rgba(0,0,0,.20)'; ctx.fillRect(0, 52, 1280, 6);
-      ctx.strokeStyle = '#5A5A5A'; ctx.lineWidth = 2; ctx.strokeRect(0, 1, 1280, 58);
+      ctx.fillStyle = '#8E8E8E'; ctx.fillRect(0, 0, SG.VW, 64);
+      ctx.fillStyle = '#B8B8B8'; ctx.fillRect(0, 0, SG.VW, 56);
+      ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(0, 0, SG.VW, 4);
+      ctx.fillStyle = 'rgba(0,0,0,.20)'; ctx.fillRect(0, 52, SG.VW, 6);
+      ctx.strokeStyle = '#5A5A5A'; ctx.lineWidth = 2; ctx.strokeRect(0, 1, SG.VW, 58);
     }
 
-    // 标题
-    U.txt(ctx, '史莱姆守卫', 14, 22, 18, T.text, 'left', 800);
-    U.txt(ctx, 'SLIME GUARD V4', 14, 42, 9, T.soft, 'left', 700, false);
+    // 标题（横屏刘海在左侧，避让安全区）
+    var padL = (SG.SAFE && SG.SAFE.l) || 0;
+    U.txt(ctx, '史莱姆守卫', 14 + padL * .8, 22, 18, T.text, 'left', 800);
+    U.txt(ctx, 'SLIME GUARD V4', 14 + padL * .8, 42, 9, T.soft, 'left', 700, false);
 
     U.chip(ctx, 'coin', 176, 12, 108, 36, '币', SG.FMT(s.coins), T.gold, { size: 14 });
     U.chip(ctx, 'gem', 290, 12, 88, 36, '钻', '' + s.gems, T.blue, { size: 14 });
@@ -559,18 +566,21 @@
     // 剩余敌人
     U.txt(ctx, s.enemies.length ? ('场上 ' + s.enemies.length) : '待命', sx + sw - 10, sy + 34, 9, T.faint, 'right', 700, false);
 
+    /* 右侧功能组全部贴右：屏幕越宽，按钮越往右，不会挤在中间 */
+    var padR = (SG.SAFE && SG.SAFE.r) || 0;
+    var right = SG.VW - 12 - padR;
     var menus = [['gallery', '图鉴'], ['achievements', '成就'], ['genes', '基因'], ['buffs', '属性'], ['settings', '设置']];
-    var bx = 732;
+    var bx = right - 266 - 8 - menus.length * 54;
     menus.forEach(function (m) {
       U.btn(ctx, 'menu-' + m[0], bx, 12, 50, 36, m[1], { color: T.accent2, size: 13 });
       bx += 54;
     });
-    U.btn(ctx, 'home-btn', 1002, 12, 48, 36, '首页', { color: T.purple, size: 12 });
-    U.btn(ctx, 'pause', 1054, 12, 48, 36, s.paused ? '继续' : '暂停', { color: T.accent2, size: 12 });
-    U.btn(ctx, 'speed', 1106, 12, 48, 36, '×' + s.speed, { color: T.gold, size: 13, textColor: '#6B4A00' });
+    U.btn(ctx, 'home-btn', right - 266, 12, 48, 36, '首页', { color: T.purple, size: 12 });
+    U.btn(ctx, 'pause', right - 214, 12, 48, 36, s.paused ? '继续' : '暂停', { color: T.accent2, size: 12 });
+    U.btn(ctx, 'speed', right - 162, 12, 48, 36, '×' + s.speed, { color: T.gold, size: 13, textColor: '#6B4A00' });
     var cur = null;
     SG.STYLES.forEach(function (st) { if (st.id === s.style) cur = st; });
-    U.btn(ctx, 'quick-style', 1158, 12, 110, 36, '画风·' + (cur ? cur.name : '治愈'), { color: T.accent, size: 11 });
+    U.btn(ctx, 'quick-style', right - 110, 12, 110, 36, '画风·' + (cur ? cur.name : '治愈'), { color: T.accent, size: 11 });
   }
 
   /* ============================================================
@@ -580,16 +590,17 @@
     var U = SG.U, T = U.T;
     U.panel(ctx, R.LIST.x, R.LIST.y, R.LIST.w, R.LIST.h, {});
     var un = Object.keys(s.unlocked).length;
-    U.txt(ctx, '英雄图鉴', R.LIST.x + 14, R.LIST.y + 18, 13, T.text, 'left', 800);
-    U.txt(ctx, un + '/100', R.LIST.x + R.LIST.w - 14, R.LIST.y + 18, 11, T.soft, 'right', 700, false);
+    /* 窄栏：只保留头像 + 等级 + 名字，去掉冗余留白 */
+    U.txt(ctx, '图鉴', R.LIST.x + 9, R.LIST.y + 18, 11, T.text, 'left', 800);
+    U.txt(ctx, un + '/100', R.LIST.x + R.LIST.w - 8, R.LIST.y + 18, 9, T.soft, 'right', 700, false);
 
-    var rowH = 50, top = R.LIST.y + 32, areaH = R.LIST.h - 40;
+    var rowH = 46, top = R.LIST.y + 30, areaH = R.LIST.h - 38;
     var visible = Math.ceil(areaH / rowH);
     var maxScroll = Math.max(0, 100 - visible);
     if (SG.ui.scroll > maxScroll) SG.ui.scroll = maxScroll;
-    SG.ui.reg('list-scroll', R.LIST.x + 6, top, R.LIST.w - 18, areaH);
+    SG.ui.reg('list-scroll', R.LIST.x + 4, top, R.LIST.w - 8, areaH);
     ctx.save();
-    ctx.beginPath(); ctx.rect(R.LIST.x + 6, top, R.LIST.w - 14, areaH); ctx.clip();
+    ctx.beginPath(); ctx.rect(R.LIST.x + 4, top, R.LIST.w - 8, areaH); ctx.clip();
     for (var i = 0; i <= visible; i++) {
       var idx = Math.floor(SG.ui.scroll) + i;
       if (idx >= 100) break;
@@ -599,23 +610,19 @@
       var locked = !s.unlocked[level];
       var rcL2 = [T.soft, T.blue, T.purple, T.gold][info.rarity];
       var bgc = locked ? (T.style === 'soft' ? '#F7F1E7' : T.panel2) : (idx % 2 ? T.panel2 : T.panel);
-      U.rect(ctx, R.LIST.x + 8, ry + 1, R.LIST.w - 16, rowH - 6, 10, bgc, locked ? 'rgba(0,0,0,.05)' : T.line, 1.3, { shadow: false });
-      U.rect(ctx, R.LIST.x + 12, ry + 8, 3, rowH - 20, 2, locked ? U.alpha(rcL2, .35) : rcL2, null, 0, { shadow: false });
-      art().slime(ctx, R.LIST.x + 42, ry + 24, 15, level, { t: t, seed: idx, gray: locked, badge: false });
-      U.txt(ctx, 'Lv.' + level, R.LIST.x + 64, ry + 15, 12, locked ? '#9A9488' : T.text, 'left', 700);
-      U.txt(ctx, locked ? '？？？' : info.name, R.LIST.x + 64, ry + 32, 9.5, locked ? '#A8A296' : T.soft, 'left', 600, false);
-      if (!locked) {
-        ctx.beginPath(); ctx.arc(R.LIST.x + R.LIST.w - 20, ry + 22, 4, 0, Math.PI * 2);
-        ctx.fillStyle = rcL2; ctx.fill();
-      }
+      U.rect(ctx, R.LIST.x + 5, ry + 1, R.LIST.w - 10, rowH - 5, 9, bgc, locked ? 'rgba(0,0,0,.05)' : T.line, 1.2, { shadow: false });
+      U.rect(ctx, R.LIST.x + 8, ry + 8, 2, rowH - 20, 1, locked ? U.alpha(rcL2, .35) : rcL2, null, 0, { shadow: false });
+      art().slime(ctx, R.LIST.x + 28, ry + 23, 13, level, { t: t, seed: idx, gray: locked, badge: false });
+      U.txt(ctx, 'Lv.' + level, R.LIST.x + 46, ry + 16, 10, locked ? '#9A9488' : T.text, 'left', 700);
+      U.txt(ctx, locked ? '？？？' : info.name, R.LIST.x + 46, ry + 32, 8.5, locked ? '#A8A296' : T.soft, 'left', 600, false);
       /* 战斗页只做预览：不登记行点击，整块用于滑动 */
     }
     ctx.restore();
     // 滚动条
-    U.rect(ctx, R.LIST.x + R.LIST.w - 6, top + 4, 4, areaH - 8, 2, 'rgba(0,0,0,.08)', null, 0, { shadow: false });
+    U.rect(ctx, R.LIST.x + R.LIST.w - 5, top + 4, 3, areaH - 8, 2, 'rgba(0,0,0,.08)', null, 0, { shadow: false });
     var th = Math.max(24, (visible / 100) * (areaH - 8));
     var sy = top + 4 + (SG.ui.scroll / Math.max(1, maxScroll)) * (areaH - 8 - th);
-    U.rect(ctx, R.LIST.x + R.LIST.w - 6, sy, 4, th, 2, T.soft, null, 0, { shadow: false });
+    U.rect(ctx, R.LIST.x + R.LIST.w - 5, sy, 3, th, 2, T.soft, null, 0, { shadow: false });
 
   }
 
@@ -737,22 +744,24 @@
     // 沙土小径
     ctx.save();
     ctx.beginPath();
+    var roadEnd = SG.VW - 22, roadMid = (L.gateX + roadEnd) / 2;
     ctx.moveTo(L.gateX + 24, ly + 78);
-    ctx.quadraticCurveTo(920, ly + 66, 1258, ly + 78);
-    ctx.lineTo(1258, ly + 132);
-    ctx.quadraticCurveTo(920, ly + 120, L.gateX + 24, ly + 132);
+    ctx.quadraticCurveTo(roadMid, ly + 66, roadEnd, ly + 78);
+    ctx.lineTo(roadEnd, ly + 132);
+    ctx.quadraticCurveTo(roadMid, ly + 120, L.gateX + 24, ly + 132);
     ctx.closePath();
     ctx.fillStyle = '#F3E6CE'; ctx.fill();
     ctx.strokeStyle = 'rgba(190,168,132,.35)'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.clip();
     ctx.fillStyle = 'rgba(206,184,148,.55)';
-    for (var k = 0; k < 16; k++) {
+    for (var k = 0; L.gateX + 60 + k * 44 < SG.VW - 30; k++) {
       ctx.beginPath(); ctx.ellipse(L.gateX + 60 + k * 44, ly + 92 + (k % 3) * 12, 3.4, 2, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
     // 草地装饰
     ctx.strokeStyle = '#9BCC84'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-    [[R.BATTLE.x + 90, ly + 152], [R.BATTLE.x + 330, ly + 150], [R.BATTLE.x + 540, ly + 154]].forEach(function (p) {
+    [0.14, 0.42, 0.72].forEach(function (f) {
+      var p = [R.BATTLE.x + R.BATTLE.w * f, ly + 152];
       for (var d = -1; d <= 1; d++) {
         ctx.beginPath(); ctx.moveTo(p[0] + d * 5, p[1]);
         ctx.quadraticCurveTo(p[0] + d * 9, p[1] - 9, p[0] + d * 13, p[1] - 14); ctx.stroke();
@@ -766,11 +775,12 @@
     ctx.fillStyle = '#4C9C5C';
     for (var q = 0; q < 20; q++) ctx.fillRect(R.BATTLE.x + 14 + q * 34, ly + ((q % 2) * 14), 30, 20);
     // 石板路
-    ctx.fillStyle = '#8A7A5F'; ctx.fillRect(L.gateX + 22, ly + 58, 640, 58);
+    var roadW = R.BATTLE.w - 34;
+    ctx.fillStyle = '#8A7A5F'; ctx.fillRect(L.gateX + 22, ly + 58, roadW, 58);
     ctx.fillStyle = '#9C8B6D';
-    for (var p = 0; p < 10; p++) ctx.fillRect(L.gateX + 28 + p * 64, ly + 62, 56, 22);
+    for (var p = 0; p * 64 < roadW; p++) ctx.fillRect(L.gateX + 28 + p * 64, ly + 62, 56, 22);
     ctx.fillStyle = 'rgba(0,0,0,.14)';
-    for (var p2 = 0; p2 < 10; p2++) ctx.fillRect(L.gateX + 28 + p2 * 64, ly + 84, 56, 30);
+    for (var p2 = 0; p2 * 64 < roadW; p2++) ctx.fillRect(L.gateX + 28 + p2 * 64, ly + 84, 56, 30);
     spawnPit(ctx, ly, t);
   }
 
@@ -950,18 +960,19 @@
     U.rect(ctx, x + 14, R.BATTLE.y + 10, 380, 40, 11, T.field, T.line, 1.6, { shadow: false });
     U.txt(ctx, '城堡', x + 26, R.BATTLE.y + 30, 12, T.text, 'left', 800);
     U.hp(ctx, x + 68, R.BATTLE.y + 19, 240, 22, s.baseHP / s.maxBaseHP, SG.FMT(Math.ceil(s.baseHP)) + ' / ' + SG.FMT(s.maxBaseHP));
-    U.rect(ctx, x + 402, R.BATTLE.y + 10, 288, 40, 11, T.field, T.line, 1.6, { shadow: false });
-    U.txt(ctx, 'Buff', x + 414, R.BATTLE.y + 30, 11, T.soft, 'left', 700, false);
-    // 用实心圆展示当前 buff 种类
+    /* Buff 卡贴右：血条靠左、Buff 靠右，中间留白随屏幕变宽，不挤在一起 */
+    var buffX = Math.max(x + 402, SG.VW - 300);
+    U.rect(ctx, buffX, R.BATTLE.y + 10, 288, 40, 11, T.field, T.line, 1.6, { shadow: false });
+    U.txt(ctx, 'Buff', buffX + 12, R.BATTLE.y + 30, 11, T.soft, 'left', 700, false);
     var seen = {};
-    var bx0 = x + 448;
+    var bx0 = buffX + 46;
     s.buffs.slice(-7).forEach(function (b) {
       if (seen[b.id]) return; seen[b.id] = 1;
       U.orb(ctx, bx0, R.BATTLE.y + 30, 9, SG.buffById(b.id), null, 0);
       bx0 += 22;
     });
-    if (!s.buffs.length) U.txt(ctx, s.buffText, x + 448, R.BATTLE.y + 30, 10, T.text, 'left', 600, false);
-    SG.ui.reg('buff-detail', x + 402, R.BATTLE.y + 10, 288, 40);
+    if (!s.buffs.length) U.txt(ctx, s.buffText, buffX + 46, R.BATTLE.y + 30, 10, T.text, 'left', 600, false);
+    SG.ui.reg('buff-detail', buffX, R.BATTLE.y + 10, 288, 40);
 
     for (var lane = 0; lane < 3; lane++) {
       var ly = L.laneTop[lane];
@@ -992,7 +1003,7 @@
 
       // 敌人
       s.enemies.forEach(function (e) {
-        if (e.lane !== lane || e.x < x - 50 || e.x > 1300) return;
+        if (e.lane !== lane || e.x < x - 50 || e.x > SG.VW + 20) return;
         var r = e.boss ? 47 : (e.gold ? 23 : (e.type.rarity === 3 ? 37 : 28));
         if (e.boss) {
           // BOSS 光环
@@ -1098,12 +1109,12 @@
       ctx.restore();
     }
     if (SG.ui.demoAd) drawDemoAd(ctx, t);
-    if (s.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (s.flash * .35) + ')'; ctx.fillRect(0, 0, 1280, 720); }
+    if (s.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (s.flash * .35) + ')'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720); }
   }
 
   function drawDemoAd(ctx, t) {
     var U = SG.U, T = U.T;
-    ctx.fillStyle = 'rgba(30,24,20,.82)'; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = 'rgba(30,24,20,.82)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
     var ad = SG.ui.demoAd, prog = Math.min(1, ad.t / 4);
     U.panel(ctx, 340, 168, 600, 384, {});
     U.txt(ctx, '激励视频 · 演示位', 640, 214, 24, T.text, 'center', 800);
@@ -1130,10 +1141,10 @@
     var deco = (sd && sd.art) || {};
     var T = (SG.U && SG.U.T) || SG.THEME.cozy;
     if (deco.vignette) {
-      var vg = ctx.createRadialGradient(640, 360, 230, 640, 360, 780);
+      var vg = ctx.createRadialGradient(SG.VW / 2, 360, 230, SG.VW / 2, 360, 780);
       vg.addColorStop(0, 'rgba(0,0,0,0)');
       vg.addColorStop(1, 'rgba(8,6,10,' + (0.58 * deco.vignette) + ')');
-      ctx.fillStyle = vg; ctx.fillRect(0, 0, 1280, 720);
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, SG.VW, 720);
     }
     if (deco.tilt) {
       var tg = ctx.createLinearGradient(0, 0, 0, 720);
@@ -1141,33 +1152,49 @@
       tg.addColorStop(.22, hexA(T.bg2, 0));
       tg.addColorStop(.76, hexA(T.bg2, 0));
       tg.addColorStop(1, hexA(T.bg2, .46 * deco.tilt));
-      ctx.fillStyle = tg; ctx.fillRect(0, 0, 1280, 720);
+      ctx.fillStyle = tg; ctx.fillRect(0, 0, SG.VW, 720);
     }
     if (deco.grain > .15) {
       ctx.save(); ctx.globalAlpha = .045;
       var sh = (performance.now() * .03) | 0;
       for (var i = 0; i < 140; i++) {
         ctx.fillStyle = i % 2 ? '#FFFFFF' : '#000000';
-        ctx.fillRect((i * 97 + sh) % 1280, (i * 53 + (sh >> 2)) % 720, 1.6, 1.6);
+        ctx.fillRect((i * 97 + sh) % SG.VW, (i * 53 + (sh >> 2)) % 720, 1.6, 1.6);
       }
       ctx.restore();
     }
   };
 
+  /* 首页 / 弹窗 / 浮层仍以 1280 为设计宽度，整体平移居中到动态宽度上。
+     战斗 HUD 不走这里 —— 它用 SG.VW 贴右、用 SG.relayout() 动态排布。 */
+  function centerUI(ctx, fn) {
+    if (SG.SCREENS && SG.SCREENS.sync) SG.SCREENS.sync();
+    var ox = SG.ui.cx || 0;
+    ctx.save();
+    ctx.translate(ox, 0);
+    SG.ui.regOX = ox;
+    fn();
+    SG.ui.regOX = 0;
+    ctx.restore();
+  }
+
   SG.render = function (ctx) {
     var s = SG.state, t = performance.now() / 1000;
     SG.U = SG.makeUI(s.style);
     SG.ui.regions = [];
-    if (!SG._skipBg) ctx.clearRect(0, 0, 1280, 720);   /* 铺满模式：整屏已在外面清过，这里别擦掉背景 */
+    SG.ui.cx = (SG.VW - 1280) / 2;
+    SG.ui.regOX = 0;
+    if (SG.relayout) SG.relayout();
+    if (SG.MODE !== 'narrow') ctx.clearRect(0, 0, SG.VW, 720);
     ctx.save();
 
     if (s.home) {
       SG.drawBg(ctx, t);
-      SG.SCREENS.home(ctx, s, t);
-      drawOverlays(ctx, s, t);
-      if (s.screen) SG.SCREENS.panel(ctx, s, t);
-      if (!s.stylePicked || SG.ui.stylePick) SG.SCREENS.stylePicker(ctx, s, t);
-      if (s.offline) SG.SCREENS.offlineModal(ctx, s, t);
+      centerUI(ctx, function () { SG.SCREENS.home(ctx, s, t); });
+      centerUI(ctx, function () { drawOverlays(ctx, s, t); });
+      if (s.screen) centerUI(ctx, function () { SG.SCREENS.panel(ctx, s, t); });
+      if (!s.stylePicked || SG.ui.stylePick) centerUI(ctx, function () { SG.SCREENS.stylePicker(ctx, s, t); });
+      if (s.offline) centerUI(ctx, function () { SG.SCREENS.offlineModal(ctx, s, t); });
       ctx.restore();
       return;
     }
@@ -1181,12 +1208,12 @@
     drawBattle(ctx, s, t);
     ctx.restore();
 
-    drawOverlays(ctx, s, t);
-    if (s.paused && !s.gameOver && !s.stageClear) SG.SCREENS.pauseModal(ctx, s, t);
-    if (s.gameOver) SG.SCREENS.gameOver(ctx, s, t);
-    if (s.screen) SG.SCREENS.panel(ctx, s, t);
-    if (s.stageClear) SG.SCREENS.stageClear(ctx, s.stageClear, t);
-    if (!s.stylePicked || SG.ui.stylePick) SG.SCREENS.stylePicker(ctx, s, t);
+    centerUI(ctx, function () { drawOverlays(ctx, s, t); });
+    if (s.paused && !s.gameOver && !s.stageClear) centerUI(ctx, function () { SG.SCREENS.pauseModal(ctx, s, t); });
+    if (s.gameOver) centerUI(ctx, function () { SG.SCREENS.gameOver(ctx, s, t); });
+    if (s.screen) centerUI(ctx, function () { SG.SCREENS.panel(ctx, s, t); });
+    if (s.stageClear) centerUI(ctx, function () { SG.SCREENS.stageClear(ctx, s.stageClear, t); });
+    if (!s.stylePicked || SG.ui.stylePick) centerUI(ctx, function () { SG.SCREENS.stylePicker(ctx, s, t); });
     ctx.restore();
   };
 

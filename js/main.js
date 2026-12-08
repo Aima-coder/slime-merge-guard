@@ -12,11 +12,13 @@
   var bdKey = '', bdGrad = null, bdGlow = null, bdDots = null;
   var themeId = '', themeT = null;
 
-  /* 视口：iOS 上 visualViewport 比 innerHeight 准（地址栏收起 / 工具栏） */
+  /* 视口：canvas 是 fixed + 100%，对应 layout viewport（innerWidth/Height）。
+     不能用 visualViewport.height —— 它在 iOS 上比 innerHeight 小（地址栏占位），
+     拿它算画布会在底部留一条永远没画到的黑边。 */
   function viewSize() {
-    var vv = global.visualViewport;
-    var w = (vv && vv.width) || global.innerWidth || 1280;
-    var h = (vv && vv.height) || global.innerHeight || 720;
+    var de = global.document && global.document.documentElement;
+    var w = global.innerWidth || (de && de.clientWidth) || 1334;
+    var h = global.innerHeight || (de && de.clientHeight) || 750;
     return { w: Math.round(w), h: Math.round(h) };
   }
 
@@ -42,12 +44,36 @@
     var vs = viewSize();
     var vw = Math.max(240, vs.w), vh = Math.max(240, vs.h);
     readSafeArea();
-    /* 画布铺满整屏，内容（1280×720）等比居中，两侧留白由「场景延伸」补满 */
-    var aw = Math.max(200, vw - safe.l - safe.r);
-    var ah = Math.max(150, vh - safe.t - safe.b);
-    scale = Math.min(aw / 1280, ah / 720);
-    offX = safe.l + (aw - 1280 * scale) / 2;
-    offY = safe.t + (ah - 720 * scale) / 2;
+
+    /* 设计基准 1334×750（≈16:9）；内部绘制以 720 高为单位制。
+       - 高度：永远铺满整屏（scale = vh/720），上下不留黑边、不被状态栏挤压
+       - 宽度：逻辑宽度 = 屏幕宽 / scale，随手机比例自动变化
+         16:9 → 1280，19.5:9 → 1387，20:9 → 1600 …
+         多出来的宽度全部给右侧战场，右边空间最大
+       - UI 里所有「贴右」元素都按 SG.VW 计算，不做固定坐标 */
+    /* 屏幕比 16:9 宽（绝大多数横屏手机）：高度铺满，宽度向右延伸。
+       屏幕比 16:9 窄（4:3 平板 / 折叠屏外屏）：按宽度等比缩放并垂直居中，
+       上下多出的区域用背景 cover 铺满，绝不裁掉右侧按钮和跑道。 */
+    var wide = vw / vh >= 1280 / 720 - 0.02;
+    if (wide) {
+      scale = vh / 720;
+      offX = 0; offY = 0;
+      SG.VW = Math.max(1280, vw / scale);   /* 竖屏有转屏提示层，逻辑宽度不塌缩 */
+      SG.MODE = 'wide';
+    } else {
+      scale = vw / 1280;
+      offX = 0;
+      offY = (vh - 720 * scale) / 2;
+      SG.VW = 1280;
+      SG.MODE = 'narrow';
+    }
+    SG.VH = 720;
+    SG.SAFE = {
+      l: safe.l / scale, r: safe.r / scale,
+      t: safe.t / scale, b: safe.b / scale
+    };
+    if (SG.relayout) SG.relayout();
+    SG.ui.cx = (SG.VW - 1280) / 2;      /* 1280 基准的面板/首页居中偏移 */
 
     canvas.width = Math.round(vw * dpr);
     canvas.height = Math.round(vh * dpr);
@@ -84,14 +110,15 @@
     return themeT;
   }
 
-  /* ---------- 背景按 cover 铺满整屏：没有黑边，也不存在接缝 ---------- */
+  /* 窄屏（比 16:9 窄）专用：把背景按 cover 画满整屏，
+     内容区由 SG.render 自己画，二者不冲突（靠 _skipBg 去重）。 */
   function paintBgCover(c) {
+    if (!SG.state || !SG.drawBg) return;
     var W = canvas.width, H = canvas.height;
     var T = themeNow();
     if (T) { c.fillStyle = T.bg2 || T.bg1 || '#2b2432'; c.fillRect(0, 0, W, H); }
-    if (!SG.state || !SG.drawBg) return;
-    var cs = Math.max(W / 1280, H / 720);
-    var bx = (W - 1280 * cs) / 2, by = (H - 720 * cs) / 2;
+    var cs = Math.max(W / SG.VW, H / 720);
+    var bx = (W - SG.VW * cs) / 2, by = (H - 720 * cs) / 2;
     c.save();
     c.setTransform(cs, 0, 0, cs, bx, by);
     try {
@@ -117,7 +144,7 @@
   }
   function laneAt(p) {
     for (var l = 0; l < 3; l++) {
-      if (p.y >= SG.LAYOUT.laneTop[l] && p.y <= SG.LAYOUT.laneTop[l] + SG.LAYOUT.laneH && p.x >= 566 && p.x <= 1266) return l;
+      if (p.y >= SG.LAYOUT.laneTop[l] && p.y <= SG.LAYOUT.laneTop[l] + SG.LAYOUT.laneH && p.x >= SG.SCENE_RECT.BATTLE.x && p.x <= SG.VW - 14) return l;
     }
     return -1;
   }
@@ -221,7 +248,7 @@
           else SG.toast('等级不同，不能合成哦', '#D97A6A');
         }
       } else if (drag.from === 'battle') {
-        if (cell >= 0 || p.x < 566) SG.recall(drag.index);
+        if (cell >= 0 || p.x < SG.SCENE_RECT.BATTLE.x) SG.recall(drag.index);
         else if (lane >= 0 && lane !== drag.index && !s.battle[lane]) {
           s.battle[lane] = s.battle[drag.index]; s.battle[lane].lane = lane; s.battle[drag.index] = null; SG.save();
         }
@@ -495,14 +522,11 @@
     saveT += dt;
     if (saveT > 2) { saveT = 0; SG.save(); }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
-    paintBgCover(ctx);
+    SG._skipBg = false;
+    if (SG.MODE === 'narrow') paintBgCover(ctx);
     applyTransform();
     SG.render(ctx);
-    var csF = Math.max(canvas.width / 1280, canvas.height / 720);
-    ctx.save();
-    ctx.setTransform(csF, 0, 0, csF, (canvas.width - 1280 * csF) / 2, (canvas.height - 720 * csF) / 2);
     if (SG.postFx) SG.postFx(ctx);
-    ctx.restore();
     global.requestAnimationFrame(loop);
   }
 
@@ -515,10 +539,7 @@
     global.addEventListener('orientationchange', function () {
       setTimeout(resize, 120); setTimeout(resize, 420); setTimeout(resize, 900);
     });
-    if (global.visualViewport) {
-      global.visualViewport.addEventListener('resize', resize);
-      global.visualViewport.addEventListener('scroll', resize);
-    }
+    if (global.visualViewport) global.visualViewport.addEventListener('resize', resize);
     global.document.addEventListener('fullscreenchange', function () { setTimeout(resize, 80); });
     global.document.addEventListener('webkitfullscreenchange', function () { setTimeout(resize, 80); });
     canvas.addEventListener('pointerdown', onDown);

@@ -9,12 +9,21 @@
   var PX = 76, PY = 56, PW = 1128, PH = 608;
   var HEAD = PY + 78, FOOT = PY + PH - 16;
 
+  /* 屏幕越宽，弹窗也适度变宽；在 1280 基准里居中后由 centerUI 整体平移，
+     最终永远居中于真实屏幕。每帧同步一次，旋转 / 分屏都能立刻跟上。 */
+  function syncPanelLayout() {
+    var W = SG.VW || 1280;
+    PW = Math.min(1128 + Math.max(0, W - 1280) * 0.55, 1460);
+    PX = Math.round((1280 - PW) / 2);
+    HEAD = PY + 78; FOOT = PY + PH - 16;
+  }
+
   function art() { return SG.artOf(SG.state.style); }
 
   function panelShell(ctx, s, title, opt) {
     opt = opt || {};
     var U = SG.U, T = U.T, col = opt.color || T.accent;
-    ctx.fillStyle = 'rgba(35,26,45,.56)'; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = 'rgba(35,26,45,.56)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
     // 点击四周不关闭：只登记一个什么都不做的遮罩
     SG.ui.reg('modal-block', 0, 0, 1280, 720);
     U.panel(ctx, PX, PY, PW, PH, {});
@@ -39,10 +48,11 @@
   function home(ctx, s, t) {
     var U = SG.U, T = U.T;
 
-    // 顶部信息
-    U.chip(ctx, 'coin', 916, 18, 132, 38, '币', SG.FMT(s.coins), T.gold, { size: 14, plus: 'coin-ad' });
-    U.chip(ctx, 'gem', 1056, 18, 104, 38, '钻', '' + s.gems, T.blue, { size: 14, plus: 'gem-ad' });
-    U.btn(ctx, 'home-settings', 1170, 18, 82, 38, '设置', { color: T.accent2, size: 13 });
+    // 顶部信息：贴屏幕右边缘，不随设计宽度固定在中间
+    var HW = (SG.VW || 1280) - (SG.ui.cx || 0);
+    U.chip(ctx, 'coin', HW - 364, 18, 132, 38, '币', SG.FMT(s.coins), T.gold, { size: 14, plus: 'coin-ad' });
+    U.chip(ctx, 'gem', HW - 224, 18, 104, 38, '钻', '' + s.gems, T.blue, { size: 14, plus: 'gem-ad' });
+    U.btn(ctx, 'home-settings', HW - 110, 18, 82, 38, '设置', { color: T.accent2, size: 13 });
 
     // 标题
     U.title(ctx, '史莱姆合成守卫战', 640, 96, 46, T.style === 'soft' ? '#4C4034' : T.text, 'center',
@@ -911,7 +921,7 @@
    * ============================================================ */
   function stageClear(ctx, r, t) {
     var U = SG.U, T = U.T;
-    ctx.fillStyle = 'rgba(35,26,45,.58)'; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = 'rgba(35,26,45,.58)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
     SG.ui.reg('modal-block', 0, 0, 1280, 720);
     var px = 350, py = 96, pw = 580, ph = 520;
     U.panel(ctx, px, py, pw, ph, {});
@@ -956,7 +966,7 @@
    * ============================================================ */
   function gameOver(ctx, s, t) {
     var U = SG.U, T = U.T;
-    ctx.fillStyle = 'rgba(35,26,45,.58)'; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = 'rgba(35,26,45,.58)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
     SG.ui.reg('modal-block', 0, 0, 1280, 720);
     U.panel(ctx, 400, 160, 480, 400, {});
     U.title(ctx, '城堡失守啦…', 640, 216, 28, T.bad, 'center', T.panel);
@@ -978,7 +988,7 @@
    * ============================================================ */
   function pauseModal(ctx, s, t) {
     var U = SG.U, T = U.T;
-    ctx.fillStyle = 'rgba(35,26,45,.5)'; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = 'rgba(35,26,45,.5)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
     SG.ui.reg('modal-block', 0, 0, 1280, 720);
     U.panel(ctx, 460, 200, 360, 320, {});
     U.title(ctx, '游戏暂停', 640, 254, 26, T.text, 'center', T.panel);
@@ -994,7 +1004,7 @@
    * ============================================================ */
   function stylePicker(ctx, s, t) {
     var U = SG.U, T = U.T;
-    ctx.fillStyle = 'rgba(20,16,26,.80)'; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = 'rgba(20,16,26,.80)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
     SG.ui.reg('modal-block', 0, 0, 1280, 720);
     U.panel(ctx, 86, 44, 1108, 632, {});
     U.title(ctx, '选择画风 · 20 套', 640, 92, 28, T.text, 'center', T.panel);
@@ -1067,7 +1077,7 @@
    * ============================================================ */
   function offlineModal(ctx, s, t) {
     var U = SG.U, T = U.T, o = s.offline;
-    ctx.fillStyle = 'rgba(35,26,45,.56)'; ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = 'rgba(35,26,45,.56)'; ctx.fillRect(-(SG.ui.cx || 0), 0, SG.VW, 720);
     SG.ui.reg('modal-block', 0, 0, 1280, 720);
     U.panel(ctx, 430, 210, 420, 300, {});
     U.title(ctx, '欢迎回来！', 640, 262, 26, T.text, 'center', T.panel);
@@ -1139,6 +1149,7 @@
    * 面板分发
    * ============================================================ */
   SG.SCREENS = {
+    sync: syncPanelLayout,
     home: home,
     panel: function (ctx, s, t) {
       var meta = {

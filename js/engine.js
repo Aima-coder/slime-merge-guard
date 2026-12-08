@@ -13,9 +13,32 @@
     slimeX: 700, gateX: 590, spawnX: 1198
   };
   SG.SCENE_RECT = {
-    LIST: { x: 10, y: 70, w: 198, h: 642 },
-    MERGE: { x: 214, y: 70, w: 344, h: 642 },
-    BATTLE: { x: 566, y: 70, w: 704, h: 642 }
+    LIST: { x: 10, y: 70, w: 116, h: 642 },
+    MERGE: { x: 132, y: 70, w: 344, h: 642 },
+    BATTLE: { x: 484, y: 70, w: 786, h: 642 }
+  };
+
+  /* ------------------------------------------------------------
+   * 动态布局：图鉴栏收窄，合成区 / 老虎机 / 战场整体左移，
+   * 战场右边界跟着屏幕宽度延伸 —— 屏幕越宽，右侧跑道越长。
+   * 注意：只改对象属性，不改对象本身（scene.js 持有的是引用）。
+   * ---------------------------------------------------------- */
+  SG.relayout = function () {
+    var W = SG.VW || 1280;
+    var R = SG.SCENE_RECT, L = SG.LAYOUT;
+    var lw = 116;                       /* 图鉴栏：由 198 收窄到 116 */
+    var mx = 10 + lw + 6;               /* 合成区左边界 */
+    var mw = 344;
+    var bx = mx + mw + 8;               /* 战场左边界 */
+    R.LIST.x = 10;       R.LIST.y = 70;  R.LIST.w = lw;  R.LIST.h = 642;
+    R.MERGE.x = mx;      R.MERGE.y = 70; R.MERGE.w = mw; R.MERGE.h = 642;
+    R.BATTLE.x = bx;     R.BATTLE.y = 70;
+    R.BATTLE.w = Math.max(560, W - bx - 10);
+    R.BATTLE.h = 642;
+    L.grid.x = mx + 26;
+    L.slimeX = bx + 134;
+    L.gateX = bx + 24;
+    L.spawnX = R.BATTLE.x + R.BATTLE.w - 72;
   };
 
   SG.wavesForStage = function (stage) {
