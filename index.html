@@ -96,11 +96,26 @@
 <script src="js/main.js"></script>
 <script>
 /* ---------- PWA：离线缓存（装到主屏后断网也能玩） ---------- */
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+/* SW_URL 带版本号：每次发版改一下，浏览器才会认定「有新版本」并立刻换掉旧缓存；
+   换好之后自动刷新一次，玩家不用手动清缓存就能拿到修复。 */
+(function () {
+  var SW_URL = 'sw.js?v=109';
+  if (!('serviceWorker' in navigator)) return;
+  if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+  var hadCtrl = !!navigator.serviceWorker.controller;
+  var reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadCtrl) { hadCtrl = true; return; }      /* 首次安装（claim）不用刷 */
+    if (reloaded) return;
+    reloaded = true;
+    location.reload();
   });
-}
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register(SW_URL, { updateViaCache: 'none' }).then(function (reg) {
+      if (reg && reg.update) reg.update();
+    }).catch(function () {});
+  });
+})();
 
 /* ---------- iOS：首次用 Safari 打开时提示「添加到主屏幕」 ---------- */
 (function () {
