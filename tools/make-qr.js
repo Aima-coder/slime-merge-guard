@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PLAY_URL = 'https://aima-coder.github.io/slime-merge-guard/';
-const APK_URL = 'https://github.com/Aima-coder/slime-merge-guard/releases/latest';
+const APK_URL = 'https://aima-coder.github.io/slime-merge-guard/download/slime-merge-latest.apk';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = path.resolve(__dirname, '../docs');
 
@@ -56,7 +56,7 @@ const OUT = path.resolve(__dirname, '../docs');
         <span class="tag">安卓安装包</span>
         <img src="${apkQr}" />
         <div class="title" style="margin-top:18px">扫码下载 APK</div>
-        <div class="desc">已签名，直接安装<br>版本 v1.0.4 · 约 2.9MB</div>
+        <div class="desc">已签名，直接安装<br>版本 v1.0.5 · 约 2.9MB</div>
       </div>
     </div>
     <div class="foot">aima-coder.github.io/slime-merge-guard</div>
