@@ -165,6 +165,15 @@ fs.copyFileSync(path.join(root, 'index.html'), path.join(tapDir, 'index.html'));
 const tapWww = path.join(tapDir, 'www');
 copyDir(path.join(root, 'js'), path.join(tapWww, 'js'));
 fs.copyFileSync(path.join(root, 'index.html'), path.join(tapWww, 'index.html'));
+/* PWA 图标：把 assets/icons/web 里的图拷进 H5 目录 */
+const webIconDir = path.join(root, 'assets/icons/web');
+const hasWebIcons = fs.existsSync(webIconDir);
+if (hasWebIcons) {
+  for (const f of fs.readdirSync(webIconDir)) {
+    fs.copyFileSync(path.join(webIconDir, f), path.join(tapDir, f));
+    fs.copyFileSync(path.join(webIconDir, f), path.join(tapWww, f));
+  }
+}
 write(path.join(tapDir, 'manifest.webmanifest'), JSON.stringify({
   name: appName,
   short_name: '史莱姆守卫',
@@ -173,7 +182,11 @@ write(path.join(tapDir, 'manifest.webmanifest'), JSON.stringify({
   orientation: 'landscape',
   background_color: '#2b2432',
   theme_color: '#66BFA4',
-  icons: []
+  icons: hasWebIcons ? [
+    { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+  ] : []
 }, null, 2));
 write(path.join(tapDir, 'capacitor.config.json'), JSON.stringify({
   appId: pkgName,

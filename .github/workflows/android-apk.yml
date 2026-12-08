@@ -70,6 +70,9 @@ jobs:
           APP_VERSION_NAME: 1.0.${{ github.run_number }}
         run: node tools/patch-android-signing.js
 
+      - name: 写入图标 / 横屏 / 应用名
+        run: node tools/patch-android-project.js
+
       - name: 构建签名 Release APK
         run: |
           cd platforms/taptap/android

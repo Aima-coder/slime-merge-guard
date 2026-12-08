@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="ico"></canvas>
+<script src="../js/styles.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/ad-units.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/platform.js"></script>
+<script>
+/* 用游戏自己的美术代码画 App 图标，保证和游戏内一致
+   ?size=512&mode=legacy|fg&style=candy */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var S = +(q.get('size') || 512);
+  var MODE = q.get('mode') || 'legacy';     // legacy=带底色的整块图标, fg=安卓自适应前景(透明底)
+  var SID = q.get('style') || 'candy';
+
+  var cv = document.getElementById('ico');
+  cv.width = cv.height = S;
+  var ctx = cv.getContext('2d');
+  var st = SG.styleById ? SG.styleById(SID) : null;
+  var th = (st && st.theme) || {};
+  var A = SG.artOf(SID);
+  var accent = th.accent || '#66BFA4';
+  var accent2 = th.accent2 || '#EE9E80';
+  var gold = th.gold || '#E3B85E';
+  var ink = th.inkStrong || '#3B2F3F';
+  var PIXEL = (SID === 'pixel');
+  var CORNER = PIXEL ? S * 0.075 : S * 0.22;
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function shield(cx, cy, s, alpha) {
+    // 平顶盾牌，经典「守卫」符号
+    ctx.save();
+    ctx.translate(cx, cy);
+    var w = s * 0.46, h = s * 0.54;
+
+    function path() {
+      ctx.beginPath();
+      ctx.moveTo(-w, -h * 0.38);
+      ctx.lineTo(w, -h * 0.38);
+      ctx.lineTo(w, h * 0.10);
+      ctx.quadraticCurveTo(w, h * 0.50, 0, h * 0.56);
+      ctx.quadraticCurveTo(-w, h * 0.50, -w, h * 0.10);
+      ctx.closePath();
+    }
+
+    path();
+    var g = ctx.createLinearGradient(0, -h * 0.4, 0, h * 0.6);
+    g.addColorStop(0, hexA('#FFFDF7', alpha));
+    g.addColorStop(0.62, hexA('#FFF3DE', alpha));
+    g.addColorStop(1, hexA(mix(gold, '#FFFFFF', 0.45), alpha));
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2, s * 0.030);
+    ctx.strokeStyle = hexA(gold, 1);
+    ctx.stroke();
+
+    ctx.lineWidth = Math.max(1, s * 0.012);
+    ctx.strokeStyle = 'rgba(255,255,255,.72)';
+    path();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function slimeShadow(cx, cy, r) {
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 0.86, r * 0.82, r * 0.20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- 绘制 ---------- */
+  if (MODE === 'legacy') {
+    rr(0, 0, S, S, CORNER);
+
+    if (PIXEL) {
+      /* 8-bit：硬色带天空 + 像素网格 + 地面色带 */
+      var sky = th.bg1 || '#5EC6E8', sky2 = th.bg2 || '#8FDFF2', sky3 = th.sky3 || '#D8F6FF';
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, S, S);
+      ctx.fillStyle = sky2;
+      ctx.fillRect(0, S * 0.30, S, S * 0.26);
+      ctx.fillStyle = sky3;
+      ctx.fillRect(0, 0, S, S * 0.16);
+      // 地面
+      ctx.fillStyle = th.dirt || '#8B6B4A';
+      ctx.fillRect(0, S * 0.815, S, S * 0.185);
+      ctx.fillStyle = rgbaOf('#FFFFFF', 0.16);
+      ctx.fillRect(0, S * 0.815, S, px * 0.5);
+      // 网格
+      var px = S / 32;
+      ctx.strokeStyle = PIXEL ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.035)';
+      ctx.lineWidth = 1;
+      for (var k = 0; k <= 32; k++) {
+        ctx.beginPath(); ctx.moveTo(k * px, 0); ctx.lineTo(k * px, S); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, k * px); ctx.lineTo(S, k * px); ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      var bg = ctx.createLinearGradient(0, 0, S * 0.35, S);
+      bg.addColorStop(0, lighten(accent, 46));
+      bg.addColorStop(0.52, accent);
+      bg.addColorStop(1, shift(mix(accent, ink, 0.35), -10));
+      ctx.fillStyle = bg;
+      ctx.fill();
+
+      var hi = ctx.createRadialGradient(S * 0.28, S * 0.20, 0, S * 0.28, S * 0.20, S * 0.72);
+      hi.addColorStop(0, 'rgba(255,255,255,.46)');
+      hi.addColorStop(1, 'rgba(255,255,255,0)');
+      rr(0, 0, S, S, CORNER);
+      ctx.fillStyle = hi;
+      ctx.fill();
+
+      var glow = ctx.createRadialGradient(S * 0.5, S * 0.5, S * 0.05, S * 0.5, S * 0.5, S * 0.46);
+      glow.addColorStop(0, 'rgba(255,255,255,.34)');
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(S * 0.5, S * 0.5, S * 0.46, 0, Math.PI * 2);
+      ctx.fill();
+
+      var vg = ctx.createRadialGradient(S * 0.5, S * 0.5, S * 0.34, S * 0.5, S * 0.5, S * 0.78);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(40,20,40,.24)');
+      rr(0, 0, S, S, CORNER);
+      ctx.fillStyle = vg;
+      ctx.fill();
+    }
+  }
+
+  var scale = MODE === 'legacy' ? 1 : 0.62;
+  var cx = S / 2, cy = S / 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.translate(-cx, -cy);
+
+  if (!PIXEL) slimeShadow(cx, cy + S * 0.02, SR);
+  var SR = S * (PIXEL ? 0.305 : 0.30);
+  var SY = cy + S * (PIXEL ? 0.045 : 0.045);
+  A.slime(ctx, cx, SY, SR, 1, { noWeapon: true });
+
+  // 右上角装饰：像素风用方块，其他用星星
+  var sp = [[0.76, 0.20, 0.034], [0.85, 0.30, 0.020], [0.69, 0.11, 0.015]];
+  (PIXEL ? [] : sp).forEach(function (p) {
+    var dx = cx + S * (p[0] - 0.5), dy = cy + S * (p[1] - 0.5), rr2 = S * p[2];
+    ctx.save();
+    if (PIXEL) {
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = '#FFF3C4';
+      var q = Math.max(2, Math.round(rr2 / 2));
+      ctx.fillRect(Math.round(dx / q) * q - q, Math.round(dy / q) * q - q * 2.5, q * 2, q * 5);
+      ctx.fillRect(Math.round(dx / q) * q - q * 2.5, Math.round(dy / q) * q - q, q * 5, q * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(Math.round(dx / q) * q - q, Math.round(dy / q) * q - q, q * 2, q * 2);
+    } else {
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#FFF6D8';
+      ctx.beginPath();
+      ctx.moveTo(dx, dy - rr2 * 1.6);
+      ctx.lineTo(dx + rr2 * 0.42, dy - rr2 * 0.42);
+      ctx.lineTo(dx + rr2 * 1.6, dy);
+      ctx.lineTo(dx + rr2 * 0.42, dy + rr2 * 0.42);
+      ctx.lineTo(dx, dy + rr2 * 1.6);
+      ctx.lineTo(dx - rr2 * 0.42, dy + rr2 * 0.42);
+      ctx.lineTo(dx - rr2 * 1.6, dy);
+      ctx.lineTo(dx - rr2 * 0.42, dy - rr2 * 0.42);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  ctx.restore();
+
+  document.title = 'ready';
+})();
+
+function rgbaOf(hex, a) { return hexA(hex, a); }
+function hexA(hex, a) {
+  var h = hex.replace('#', '');
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  var n = parseInt(h, 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function mix(a, b, t) {
+  function rgb(x) {
+    var h = x.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  var p = rgb(a), q = rgb(b);
+  var r = Math.round(p[0] + (q[0] - p[0]) * t);
+  var g = Math.round(p[1] + (q[1] - p[1]) * t);
+  var bl = Math.round(p[2] + (q[2] - p[2]) * t);
+  return '#' + [r, g, bl].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+}
+function lighten(hex, amt) { return shift(hex, amt); }
+function darken(hex, amt) { return shift(hex, -amt); }
+function shift(hex, amt) {
+  var h = hex.replace('#', '');
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  var n = parseInt(h, 16);
+  var r = Math.min(255, Math.max(0, ((n >> 16) & 255) + amt));
+  var g = Math.min(255, Math.max(0, ((n >> 8) & 255) + amt));
+  var b = Math.min(255, Math.max(0, (n & 255) + amt));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+</script>
+</body>
+</html>
