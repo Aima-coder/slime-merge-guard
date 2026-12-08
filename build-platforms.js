@@ -161,6 +161,10 @@ console.log('douyin  -> platforms/douyin（game.js / game.json / project.config.
 const tapDir = path.join(root, 'platforms/taptap');
 copyDir(path.join(root, 'js'), path.join(tapDir, 'js'));
 fs.copyFileSync(path.join(root, 'index.html'), path.join(tapDir, 'index.html'));
+/* Capacitor 的 webDir 必须独立，否则 cap sync 会把 android/ 自己也复制进去 */
+const tapWww = path.join(tapDir, 'www');
+copyDir(path.join(root, 'js'), path.join(tapWww, 'js'));
+fs.copyFileSync(path.join(root, 'index.html'), path.join(tapWww, 'index.html'));
 write(path.join(tapDir, 'manifest.webmanifest'), JSON.stringify({
   name: appName,
   short_name: '史莱姆守卫',
@@ -174,7 +178,7 @@ write(path.join(tapDir, 'manifest.webmanifest'), JSON.stringify({
 write(path.join(tapDir, 'capacitor.config.json'), JSON.stringify({
   appId: pkgName,
   appName: appName,
-  webDir: '.',
+  webDir: 'www',
   bundledWebRuntime: false,
   android: { allowMixedContent: true }
 }, null, 2));
