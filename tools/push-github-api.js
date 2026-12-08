@@ -35,20 +35,24 @@ async function api(method, url, body) {
 
 function changedFiles() {
   let out = '';
-  try { out = execSync('git diff --name-only HEAD~1 HEAD', { cwd: root, encoding: 'utf8' }); }
+  try { out = execSync('git -c core.quotePath=false diff --name-status HEAD~1 HEAD', { cwd: root, encoding: 'utf8' }); }
   catch (e) { out = ''; }
   if (!out.trim()) {
-    try { out = execSync('git diff --name-only HEAD', { cwd: root, encoding: 'utf8' }); }
+    try { out = execSync('git -c core.quotePath=false diff --name-status HEAD', { cwd: root, encoding: 'utf8' }); }
     catch (e) { out = ''; }
   }
-  return out.split('\n').map(s => s.trim()).filter(Boolean)
-    .filter(f => fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile())
-    .filter(f => !f.startsWith('.cache/') && !f.startsWith('node_modules/'));
+  return out.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const parts = l.split(/\s+/);
+    return { status: parts[0], path: parts.slice(1).join(' ') };
+  }).filter(x => x.path && !x.path.startsWith('.cache/') && !x.path.startsWith('node_modules/'))
+    .filter(x => x.status.startsWith('D') ||
+      (fs.existsSync(path.join(root, x.path)) && fs.statSync(path.join(root, x.path)).isFile()));
 }
 
 (async () => {
   const files = changedFiles();
   if (!files.length) { console.log('没有需要推送的文件'); return; }
+  files.forEach(f => { if (f.status.startsWith('D')) console.log('  -', f.path, '(删除)'); });
   const message = process.argv[2] || execSync('git log -1 --pretty=%s', { cwd: root, encoding: 'utf8' }).trim();
 
   const ref = await api('GET', `/repos/${REPO}/git/ref/heads/main`);
@@ -57,12 +61,17 @@ function changedFiles() {
 
   const tree = [];
   for (const f of files) {
-    const buf = fs.readFileSync(path.join(root, f));
+    const p = f.path.split(path.sep).join('/');
+    if (f.status.startsWith('D')) {
+      tree.push({ path: p, mode: '100644', type: 'blob', sha: null });
+      continue;
+    }
+    const buf = fs.readFileSync(path.join(root, f.path));
     const blob = await api('POST', `/repos/${REPO}/git/blobs`, {
       content: buf.toString('base64'), encoding: 'base64'
     });
-    tree.push({ path: f.split(path.sep).join('/'), mode: '100644', type: 'blob', sha: blob.sha });
-    console.log('  +', f, (buf.length / 1024).toFixed(1) + 'KB');
+    tree.push({ path: p, mode: '100644', type: 'blob', sha: blob.sha });
+    console.log('  +', p, (buf.length / 1024).toFixed(1) + 'KB');
   }
 
   const newTree = await api('POST', `/repos/${REPO}/git/trees`, {
