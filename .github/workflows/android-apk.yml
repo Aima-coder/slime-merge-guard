@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0      # 后面要把安装包提交回 main，需要完整历史
 
       - uses: actions/setup-node@v4
         with:
@@ -110,3 +112,21 @@ jobs:
             - 已用固定证书签名，可直接覆盖安装升级
           files: out/*.apk
           generate_release_notes: false
+
+      # 扫码下载走的是 Pages 的固定地址，这里自动把最新包同步过去，
+      # 省得每次手动下载再提交（CI 内网快，本地拉 Release 常常只有几十 KB/s）
+      - name: 同步安装包到 Pages 下载目录
+        run: |
+          mkdir -p download
+          cp out/app-release.apk download/slime-merge-latest.apk
+          git config user.name "Aima-coder"
+          git config user.email "aima@users.noreply.github.com"
+          git add download/slime-merge-latest.apk
+          if git diff --cached --quiet; then
+            echo "安装包没有变化，跳过提交"
+          else
+            git commit -m "更新 Pages 安装包 v1.0.${{ github.run_number }} [skip ci]"
+            git pull --rebase --autostash || true
+            git push
+          fi
+
