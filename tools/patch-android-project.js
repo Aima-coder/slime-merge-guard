@@ -34,11 +34,11 @@ const valuesDir = path.join(res, 'values');
 fs.mkdirSync(valuesDir, { recursive: true });
 const bgXml = `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#F687B8</color>
+    <color name="ic_launcher_background">#5EC6E8</color>
 </resources>
 `;
 fs.writeFileSync(path.join(valuesDir, 'ic_launcher_background.xml'), bgXml);
-console.log('自适应图标背景色 -> #F687B8');
+console.log('自适应图标背景色 -> #5EC6E8');
 
 /* ---------- 3. 应用名 ---------- */
 const stringsPath = path.join(valuesDir, 'strings.xml');
