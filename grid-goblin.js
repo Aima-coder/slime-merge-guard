@@ -1,0 +1,40 @@
+const { chromium } = require('playwright-core');
+const path = require('path');
+const fs = require('fs');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const FILE = 'file:///' + path.resolve(__dirname, 'index.html').replace(/\\/g, '/');
+(async () => {
+  const browser = await chromium.launch({ executablePath: CHROME });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on('pageerror', e => console.log('PAGEERR', String(e)));
+  await page.goto(FILE, { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  const url = await page.evaluate(() => {
+    var ids = SG.STYLES.map(s => s.id);
+    var COLS = 5, CW = 250, CH = 250;
+    var rows = Math.ceil(ids.length / COLS);
+    var cv = document.createElement('canvas');
+    cv.width = COLS * CW; cv.height = rows * CH;
+    var ctx = cv.getContext('2d');
+    ids.forEach(function (id, i) {
+      var x = (i % COLS) * CW, y = Math.floor(i / COLS) * CH;
+      var th = SG.THEME[id];
+      var g = ctx.createLinearGradient(0, y, 0, y + CH);
+      g.addColorStop(0, th.bg1); g.addColorStop(1, th.sky3);
+      ctx.fillStyle = g; ctx.fillRect(x, y, CW, CH);
+      ctx.fillStyle = th.hill3; ctx.fillRect(x, y + CH - 40, CW, 40);
+      var prevU = SG.U;
+      SG.U = SG.makeUI(id);
+      SG.artOf(id).goblin(ctx, x + CW / 2, y + 150, 62, { type: SG.GOBLINS[7], walk: 0.5, hurt: 0 }, 0.5);
+      SG.U = prevU;
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y, CW, 20);
+      ctx.fillStyle = '#fff'; ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(id, x + 8, y + 10);
+    });
+    return cv.toDataURL();
+  });
+  fs.writeFileSync('shots/all-goblin-grid.png', Buffer.from(url.split(',')[1], 'base64'));
+  console.log('ok');
+  await browser.close();
+})();

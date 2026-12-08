@@ -1,0 +1,25 @@
+const { chromium } = require('playwright-core');
+const path = require('path');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const FILE = 'file:///' + path.resolve(__dirname, 'index.html').replace(/\\/g, '/');
+(async () => {
+  const browser = await chromium.launch({ executablePath: CHROME, args: ['--force-device-scale-factor=1'] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  await page.goto(FILE, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { localStorage.clear(); });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { SG.setStyle('cozy'); SG.startRun('normal', false, true); });
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => { SG.state.bannerT = 0; SG.state.toastT = 0; SG.buySlime(true, 9); SG.deploy(0,0); SG.buySlime(true,7); SG.deploy(0,1); SG.buySlime(true,5); SG.deploy(0,2); SG.applyGlobalBuff('fire',1,60); SG.applyGlobalBuff('ice',.6,60); });
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: 'shots/z-battle.png', clip: { x: 566, y: 70, width: 704, height: 642 } });
+  await page.evaluate(() => { SG.setStyle('voxel'); });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'shots/z-battle-voxel.png', clip: { x: 566, y: 70, width: 704, height: 642 } });
+  await page.evaluate(() => { SG.setStyle('cozy'); SG.state.screen='gallery'; SG.ui.selectedHero=42; });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'shots/z-gallery.png' });
+  await browser.close();
+})();

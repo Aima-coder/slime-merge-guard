@@ -1,0 +1,30 @@
+const { chromium } = require('playwright-core');
+const path = require('path');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const FILE = 'file:///' + path.resolve(__dirname, 'index.html').replace(/\\/g, '/');
+(async () => {
+  const browser = await chromium.launch({ executablePath: CHROME });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const errs = [];
+  page.on('pageerror', e => errs.push(String(e)));
+  await page.goto(FILE, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { localStorage.clear(); });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { SG.state.stylePicked = true; SG.ui.browse = 0; });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'shots/browse-0.png' });
+  await page.evaluate(() => { SG.ui.browse = 3; });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'shots/browse-3.png' });
+  await page.evaluate(() => { SG.ui.browse = 6; });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'shots/browse-6.png' });
+  // 点解锁按钮 → 走广告
+  await page.click('canvas', { position: { x: 331, y: 519 } });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'shots/browse-ad.png' });
+  console.log('errors:', errs.length ? errs.join(' | ') : 'none');
+  await browser.close();
+})();

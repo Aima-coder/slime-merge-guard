@@ -1,0 +1,13 @@
+{
+  "appName": "史莱姆合成守卫战",
+  "_说明": "上架前把 appid 填成真实值，然后重新执行 node build-platforms.js",
+  "wechat": {
+    "appid": ""
+  },
+  "douyin": {
+    "appid": ""
+  },
+  "taptap": {
+    "packageName": "com.yourname.slimemerge"
+  }
+}

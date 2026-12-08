@@ -1,0 +1,32 @@
+const { chromium } = require('playwright-core');
+const path = require('path');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const FILE = 'file:///' + path.resolve(__dirname, 'index.html').replace(/\\/g, '/');
+(async () => {
+  const browser = await chromium.launch({ executablePath: CHROME });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  await page.goto(FILE, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { localStorage.clear(); });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    SG.state.screen = 'gallery'; SG.ui.galleryTab = 'goblin'; SG.ui.selectedGoblin = 7;
+    SG.state.styleSeen = {}; SG.STYLES.forEach(s2 => SG.state.styleSeen[s2.id] = 1);
+    SG.state.unlockedGoblins = {}; SG.GOBLINS.forEach(g => SG.state.unlockedGoblins[g.id] = 1);
+    SG.ui.galleryStyle = 0;
+  });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'shots/gal-goblin-cozy.png' });
+  await page.evaluate(() => { SG.ui.galleryStyle = 3; });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: 'shots/gal-goblin-gothic.png' });
+  await page.evaluate(() => { SG.ui.galleryStyle = 7; });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: 'shots/gal-goblin-hd2d.png' });
+  await page.evaluate(() => { SG.ui.galleryStyle = 15; });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: 'shots/gal-goblin-paper.png' });
+  await browser.close();
+  console.log('ok');
+})();

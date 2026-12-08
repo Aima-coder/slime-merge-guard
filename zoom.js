@@ -1,0 +1,20 @@
+const { chromium } = require('playwright-core');
+const path = require('path');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const FILE = 'file:///' + path.resolve(__dirname, 'index.html').replace(/\\/g, '/');
+(async () => {
+  const browser = await chromium.launch({ executablePath: CHROME, args: ['--force-device-scale-factor=1'] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  await page.goto(FILE, { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { localStorage.clear(); SG.setStyle('cozy'); SG.state.home = true; });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'shots/z-cozy.png', clip: { x: 96, y: 168, width: 470, height: 390 } });
+  await page.evaluate(() => SG.setStyle('pixel'));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'shots/z-pixel.png', clip: { x: 96, y: 168, width: 470, height: 390 } });
+  await page.evaluate(() => SG.setStyle('voxel'));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'shots/z-voxel.png', clip: { x: 96, y: 168, width: 470, height: 390 } });
+  await browser.close();
+})();
