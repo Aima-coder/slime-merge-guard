@@ -1,5 +1,15 @@
 # 史莱姆合成守卫战 · V4 重制版
 
+## 在线试玩 / 下载
+
+| 方式 | 地址 |
+| --- | --- |
+| 网页直接玩（手机也能玩，可「添加到主屏幕」当 App） | https://aima-coder.github.io/slime-merge-guard/ |
+| 安卓安装包（推一次代码自动出一个新版本，固定签名可覆盖升级） | https://github.com/Aima-coder/slime-merge-guard/releases/latest |
+| 上架流程、资质清单、自查报告模板 | [LAUNCH.md](LAUNCH.md) · [docs/自查报告模板.md](docs/自查报告模板.md) |
+
+图标为像素风（由 `tools/make-icons.js` 用游戏内美术代码实时绘制，改画风只需 `node tools/make-icons.js <画风id>`）。
+
 横版「九宫格合成 + 三路塔防」小游戏。V4 是在 V3 基础上的**整体重制**：美术全部重画、UI 全部重排、新增首页 / 难度 / 无尽 / 排行榜 / 每日 / 离线收益 / 连击 / 三星结算，并把「图鉴收集」做成真正的核心驱动力。
 
 ## 直接试玩
