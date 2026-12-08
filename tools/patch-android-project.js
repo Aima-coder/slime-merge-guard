@@ -54,14 +54,17 @@ if (fs.existsSync(stringsPath)) {
 const manifestPath = path.join(android, 'app/src/main/AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let m = fs.readFileSync(manifestPath, 'utf8');
-  if (!/android:screenOrientation=/.test(m)) {
+  /* Capacitor 模板自带 screenOrientation="unspecified"，必须覆盖而不是跳过 */
+  if (/android:screenOrientation="[^"]*"/.test(m)) {
+    m = m.replace(/android:screenOrientation="[^"]*"/, 'android:screenOrientation="sensorLandscape"');
+  } else {
     m = m.replace(
-      /(<activity\b[^>]*android:name="\.MainActivity")/,
+      /(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*)/,
       '$1\n            android:screenOrientation="sensorLandscape"'
     );
   }
   fs.writeFileSync(manifestPath, m);
-  console.log('横屏 -> sensorLandscape');
+  console.log('横屏 -> ' + (m.includes('sensorLandscape') ? 'sensorLandscape 已写入' : '注入失败'));
 }
 
 /* ---------- 5. 隐藏状态栏 / 导航栏（原生沉浸式全屏） ----------
@@ -80,15 +83,22 @@ const fullItems = `
 const stylesPath = path.join(valuesDir, 'styles.xml');
 if (fs.existsSync(stylesPath)) {
   let st = fs.readFileSync(stylesPath, 'utf8');
-  st = st.replace(
-    /(<style name="AppTheme\.NoActionBar"[^>]*>)([\s\S]*?)(<\/style>)/,
-    (m, open, body, close) => {
-      if (!body.includes('android:windowFullscreen')) body += fullItems;
-      return open + body + close;
-    }
-  );
+  let matched = false;
+  const inject = (m, open, body, close) => {
+    matched = true;
+    if (!body.includes('android:windowFullscreen')) body += fullItems;
+    return open + body + close;
+  };
+  st = st.replace(/(<style name="AppTheme\.NoActionBar"[^>]*>)([\s\S]*?)(<\/style>)/, inject);
+  if (!matched) st = st.replace(/(<style name="AppTheme"[^>]*>)([\s\S]*?)(<\/style>)/, inject);
+  if (!matched) {
+    /* 兜底：在 resources 里新建全屏主题（manifest 已指向 AppTheme.NoActionBar） */
+    st = st.replace('</resources>',
+      '    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">' +
+      fullItems + '    </style>\n</resources>');
+  }
   fs.writeFileSync(stylesPath, st);
-  console.log('全屏主题 -> windowFullscreen / 透明状态栏 / 刘海 shortEdges');
+  console.log('全屏主题 -> ' + (st.includes('android:windowFullscreen') ? 'windowFullscreen 已写入' : '注入失败'));
 }
 
 /* MainActivity 里加 IMMERSIVE_STICKY：状态栏和手势导航条都隐藏，
