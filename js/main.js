@@ -6,13 +6,36 @@
   'use strict';
   var SG = global.SG;
   var canvas, ctx, scale = 1, offX = 0, offY = 0;
+  var safe = { t: 0, r: 0, b: 0, l: 0 };
+  var safeProbe = null;
+
+  /* 读取 iOS 刘海 / 圆角的安全区（env() 只能在 CSS 里读，用一个 0 尺寸探针取回来） */
+  function readSafeArea() {
+    if (!global.document || !global.document.body) return;
+    if (!safeProbe) {
+      safeProbe = global.document.createElement('div');
+      safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+        'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);';
+      global.document.body.appendChild(safeProbe);
+    }
+    var cs = global.getComputedStyle(safeProbe);
+    safe.t = parseFloat(cs.paddingTop) || 0;
+    safe.r = parseFloat(cs.paddingRight) || 0;
+    safe.b = parseFloat(cs.paddingBottom) || 0;
+    safe.l = parseFloat(cs.paddingLeft) || 0;
+  }
 
   function resize() {
     var native = SG.platform.needsOffset;
     var dpr = Math.min(global.devicePixelRatio || 1, 2);
     var vw = global.innerWidth || 1280, vh = global.innerHeight || 720;
-    scale = Math.min(vw / 1280, vh / 720);
-    offX = (vw - 1280 * scale) / 2; offY = (vh - 720 * scale) / 2;
+    readSafeArea();
+    /* 画布避免被刘海 / 圆角 / 状态栏压住 */
+    var aw = Math.max(320, vw - safe.l - safe.r);
+    var ah = Math.max(240, vh - safe.t - safe.b);
+    scale = Math.min(aw / 1280, ah / 720);
+    offX = safe.l + (aw - 1280 * scale) / 2;
+    offY = safe.t + (ah - 720 * scale) / 2;
     if (native) { canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr); }
     else {
       canvas.style.width = Math.round(1280 * scale) + 'px';
