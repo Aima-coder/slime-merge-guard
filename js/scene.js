@@ -1162,8 +1162,11 @@
 
     /* 进度 */
     U.progress(ctx, px + 60, py + 200, pw - 120, 14, prog, T.accent);
-    U.txt(ctx, done ? '奖励已就绪' : '观看进度 ' + Math.round(prog * 100) + '% · 还需 ' + Math.ceil(dur - ad.t) + ' 秒',
-      cx, py + 232, 13, done ? T.accent : T.soft, 'center', 600, false);
+    var hint = ad.hintAt && (t - ad.hintAt < 1.5);
+    U.txt(ctx,
+      hint ? '还差 ' + Math.max(0, Math.ceil(dur - ad.t)) + ' 秒，看完才能领奖励'
+        : (done ? '奖励已就绪' : '观看进度 ' + Math.round(prog * 100) + '% · 还需 ' + Math.ceil(dur - ad.t) + ' 秒'),
+      cx, py + 232, 13, hint ? T.bad : (done ? T.accent : T.soft), 'center', hint ? 800 : 600, false);
 
     /* 主按钮：看满 4 秒才能领；没看完点它只提示，不会关掉（想走点空白/×） */
     var bw = 240, bh = 46, bx = Math.round(cx - bw / 2), by = py + 262;

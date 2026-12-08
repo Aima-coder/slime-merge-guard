@@ -275,7 +275,7 @@
     if (SG.ui.demoAd) {
       var ad = SG.ui.demoAd, dur = ad.dur || 4, ok = ad.t >= dur;
       if (id === 'demo-claim') {
-        if (!ok) { SG.toast('再看 ' + Math.ceil(dur - ad.t) + ' 秒就能领奖励', '#B098D8'); return; }
+        if (!ok) { ad.hintAt = performance.now() / 1000; return; }   /* 广告层自己给提示，toast 会被遮罩盖住 */
       } else if (id !== 'demo-close' && id !== 'demo-block') {
         return;   /* 理论上不会走到：全屏 block 挡住了其它区域 */
       }
