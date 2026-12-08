@@ -4,3 +4,4 @@ platforms/
 *.py
 .DS_Store
 Thumbs.db
+.cache/

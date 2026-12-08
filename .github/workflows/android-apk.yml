@@ -1,6 +1,8 @@
-# 云端构建安卓 APK（TapTap / Google Play 用）
-# 用法：把这个仓库推到 GitHub → Actions → build-android → Run workflow
-# 产物：Artifacts 里的 app-debug.apk（可直接安装测试）
+# ============================================================
+# 云端构建安卓 APK（TapTap 上架用）
+# 推送即自动构建 → 产出“已签名 release APK”并挂到 Releases 里可直接下载
+# 首次运行会生成 android-sign/release.keystore（签名固定，务必留好，后续升级要用同一个）
+# ============================================================
 name: build-android
 
 on:
@@ -8,6 +10,9 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -31,18 +36,67 @@ jobs:
         run: |
           cd platforms/taptap
           npm init -y >/dev/null
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm i --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap add android
           npx cap sync
 
-      - name: 构建 Debug APK
+      - name: 准备签名证书
+        run: |
+          mkdir -p android-sign
+          if [ ! -f android-sign/release.keystore ]; then
+            echo "首次构建，生成签名证书"
+            keytool -genkeypair -v \
+              -keystore android-sign/release.keystore \
+              -alias slime -keyalg RSA -keysize 2048 -validity 10950 \
+              -storepass slime2026 -keypass slime2026 \
+              -dname "CN=Slime Merge Guard, OU=Game, O=AimaCoder, L=Beijing, ST=Beijing, C=CN"
+            echo "===== 请把下面这行 base64 保存进仓库 android-sign/release.keystore.b64 ====="
+            base64 -w0 android-sign/release.keystore
+            echo ""
+            echo "===== base64 结束 ====="
+          fi
+          ls -l android-sign/
+
+      - name: 注入 release 签名
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: node tools/patch-android-signing.js
+
+      - name: 构建签名 Release APK
         run: |
           cd platforms/taptap/android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: 整理产物
+        run: |
+          mkdir -p out
+          find platforms/taptap/android/app/build/outputs/apk -name "*.apk" -exec cp {} out/ \;
+          ls -lh out/
 
       - uses: actions/upload-artifact@v4
         with:
           name: slime-merge-apk
-          path: platforms/taptap/android/app/build/outputs/apk/debug/*.apk
+          path: out/*.apk
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-signing
+          path: android-sign/*
+          if-no-files-found: error
+
+      - name: 发布到 Releases（可直链下载）
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: 史莱姆合成守卫战 v1.0.${{ github.run_number }}
+          body: |
+            自动构建的安卓安装包（TapTap 上架用）。
+
+            - 包名：com.aimacoder.slimemerge
+            - 版本：1.0.${{ github.run_number }}（versionCode ${{ github.run_number }}）
+            - 已用固定证书签名，可直接覆盖安装升级
+          files: out/*.apk
+          generate_release_notes: false
