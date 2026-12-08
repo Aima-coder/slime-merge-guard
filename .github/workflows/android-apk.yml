@@ -41,16 +41,23 @@ jobs:
           npx cap sync
 
       - name: 准备签名证书
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
         run: |
           mkdir -p android-sign
-          if [ ! -f android-sign/release.keystore ]; then
-            echo "首次构建，生成签名证书"
+          if [ -f android-sign/release.keystore ]; then
+            echo "使用仓库内的签名证书"
+          elif [ -n "$KS_B64" ]; then
+            echo "从仓库密钥 KS_B64 还原固定签名证书"
+            printf '%s' "$KS_B64" | base64 -d > android-sign/release.keystore
+          else
+            echo "首次构建且无密钥，生成签名证书（仅用于测试，不可用于正式更新）"
             keytool -genkeypair -v \
               -keystore android-sign/release.keystore \
               -alias slime -keyalg RSA -keysize 2048 -validity 10950 \
               -storepass slime2026 -keypass slime2026 \
               -dname "CN=Slime Merge Guard, OU=Game, O=AimaCoder, L=Beijing, ST=Beijing, C=CN"
-            echo "===== 请把下面这行 base64 保存进仓库 android-sign/release.keystore.b64 ====="
+            echo "===== 请把下面这行 base64 存进仓库密钥 KS_B64 ====="
             base64 -w0 android-sign/release.keystore
             echo ""
             echo "===== base64 结束 ====="
