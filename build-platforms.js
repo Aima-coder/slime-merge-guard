@@ -176,6 +176,8 @@ const webIconDir = path.join(root, 'assets/icons/web');
 const hasWebIcons = fs.existsSync(webIconDir);
 if (hasWebIcons) {
   for (const f of fs.readdirSync(webIconDir)) {
+    /* 1024 只给商店/宣传用，打进 APK 会白胖 3MB+ */
+    if (/^icon-1024/.test(f)) continue;
     fs.copyFileSync(path.join(webIconDir, f), path.join(tapDir, f));
     fs.copyFileSync(path.join(webIconDir, f), path.join(tapWww, f));
   }
