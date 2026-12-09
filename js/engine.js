@@ -722,7 +722,7 @@
   /* ---------------- 主循环 ---------------- */
   SG.update = function (dt) {
     var s = SG.state;
-    if (s.home || s.gameOver || s.paused || s.screen || s.stageClear || SG.ui.demoAd) {
+    if (s.home || s.gameOver || s.paused || s.screen || s.stageClear || SG.ui.demoAd || SG.ui.stylePick) {
       SG.updateFx(dt);
       return;
     }

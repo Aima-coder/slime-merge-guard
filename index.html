@@ -99,7 +99,7 @@
 /* SW_URL 带版本号：每次发版改一下，浏览器才会认定「有新版本」并立刻换掉旧缓存；
    换好之后自动刷新一次，玩家不用手动清缓存就能拿到修复。 */
 (function () {
-  var SW_URL = 'sw.js?v=110';
+  var SW_URL = 'sw.js?v=111';
   if (!('serviceWorker' in navigator)) return;
   if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
   var hadCtrl = !!navigator.serviceWorker.controller;

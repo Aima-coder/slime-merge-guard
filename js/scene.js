@@ -33,7 +33,11 @@
     this.regions.push({ id: id, x: x + ox, y: y, w: w, h: h, data: data });
   };
 
-  function art() { return SG.artOf(SG.state.style); }
+  var _artCache = {};
+  function art() {
+    var id = SG.state.style;
+    return _artCache[id] || (_artCache[id] = SG.artOf(id));
+  }
   SG.art = art;
 
   /* ============================================================
@@ -1242,7 +1246,12 @@
 
   SG.render = function (ctx) {
     var s = SG.state, t = performance.now() / 1000;
-    SG.U = SG.makeUI(s.style);
+    /* UI 套件只在画风真的变了才重建：原来每帧新建 40+ 个闭包，手机上纯浪费 */
+    if (!SG._uiCache || SG._uiCacheStyle !== s.style) {
+      SG._uiCache = SG.makeUI(s.style);
+      SG._uiCacheStyle = s.style;
+    }
+    SG.U = SG._uiCache;
     SG.ui.regions = [];
     SG.ui.cx = (SG.VW - 1280) / 2;
     SG.ui.regOX = 0;

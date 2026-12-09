@@ -18,7 +18,38 @@
     HEAD = PY + 78; FOOT = PY + PH - 16;
   }
 
-  function art() { return SG.artOf(SG.state.style); }
+  var _artCache = {};
+  function art() {
+    var id = SG.state.style;
+    return _artCache[id] || (_artCache[id] = SG.artOf(id));
+  }
+
+  /* 画风墙缩略图缓存：20 个格子的史莱姆是静态的，之前每帧重画 20 只
+     （还要为每只重建一套 UI + 渐变 + 滤镜），手机上直接掉到 14fps。
+     这里把「背景 + 地面 + 角色」一次性烘到离屏 canvas，之后只 drawImage。 */
+  var _thumbCache = {};
+  function styleThumb(st, open) {
+    var key = st.id + (open ? ':1' : ':0');
+    var c = _thumbCache[key];
+    if (c) return c;
+    var W = 80, H = 98, DPR = 2;
+    c = document.createElement('canvas');
+    c.width = W * DPR; c.height = H * DPR;
+    var x = c.getContext('2d');
+    x.scale(DPR, DPR);
+    var th = SG.THEME[st.id] || SG.THEME.cozy;
+    var g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, th.bg1); g.addColorStop(1, th.sky3);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = th.hill3; x.fillRect(0, H - 26, W, 26);
+    var prevU = SG.U;
+    SG.U = SG.makeUI(st.id);
+    if (!open) x.globalAlpha = .94;
+    SG.artOf(st.id).slime(x, 40, H - 26, 19, 26, { t: 0, seed: 2 });
+    SG.U = prevU;
+    _thumbCache[key] = c;
+    return c;
+  }
 
   function panelShell(ctx, s, title, opt) {
     opt = opt || {};
@@ -1031,22 +1062,11 @@
       var on = s.style === st.id;
       U.rect(ctx, x, y, cw, chh, 12, open ? T.panel : T.field, on ? T.accent : (open ? T.line : U.alpha(T.ink, .12)), on ? 2.6 : 1.2, { shadow: false });
 
-      // 预览窗（用该风格自己的天空色 + 角色）
+      // 预览窗：静态缩略图一次烘好，之后每帧只贴图（不再重画 20 只史莱姆）
       var pvx = x + 7, pvy = y + 7, pvw = 80, pvh = chh - 14;
       ctx.save();
       U.rr(ctx, pvx, pvy, pvw, pvh, 8); ctx.clip();
-      var th = SG.THEME[st.id];
-      var g2 = ctx.createLinearGradient(0, pvy, 0, pvy + pvh);
-      g2.addColorStop(0, th.bg1); g2.addColorStop(1, th.sky3);
-      ctx.fillStyle = g2; ctx.fillRect(pvx, pvy, pvw, pvh);
-      // 地面
-      ctx.fillStyle = th.hill3; ctx.fillRect(pvx, pvy + pvh - 26, pvw, 26);
-      var prevU = SG.U;
-      SG.U = SG.makeUI(st.id);
-      ctx.save();
-      if (!open) ctx.globalAlpha = .94;
-      SG.artOf(st.id).slime(ctx, pvx + 40, pvy + pvh - 26, 19, 26, { t: t, seed: 2 });
-      ctx.restore();
+      ctx.drawImage(styleThumb(st, open), pvx, pvy, pvw, pvh);
       // 锁标（不影响看清风格）
       if (!open) {
         ctx.beginPath(); ctx.arc(pvx + pvw - 13, pvy + 13, 9, 0, Math.PI * 2);
@@ -1054,7 +1074,6 @@
         ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
         U.txt(ctx, '🔒', pvx + pvw - 13, pvy + 13, 8, '#fff', 'center', 700, false);
       }
-      SG.U = prevU;
       ctx.restore();
 
       // 文字
