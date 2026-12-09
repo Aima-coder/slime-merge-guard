@@ -79,7 +79,11 @@ jobs:
         run: |
           cd platforms/taptap/android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace || {
+            echo "::warning::首次构建失败（Maven 429 限流很常见），30 秒后重试一次"
+            sleep 30
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          }
 
       - name: 整理产物
         run: |
