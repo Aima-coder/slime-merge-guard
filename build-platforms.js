@@ -20,7 +20,7 @@ function readJSON(p, def) {
 const launch = readJSON(path.join(root, 'launch.config.json'), {});
 const wxAppid = (launch.wechat && launch.wechat.appid) || 'wx0000000000000000';
 const ttAppid = (launch.douyin && launch.douyin.appid) || 'tt0000000000000000';
-const appName = launch.appName || '史莱姆合成守卫战';
+const appName = launch.appName || '战斗吧！史莱姆';
 const pkgName = (launch.taptap && launch.taptap.packageName) || 'com.yourname.slimemerge';
 
 function copyDir(src, dest) {
@@ -182,7 +182,7 @@ if (hasWebIcons) {
 }
 write(path.join(tapDir, 'manifest.webmanifest'), JSON.stringify({
   name: appName,
-  short_name: '史莱姆守卫',
+  short_name: '战斗吧史莱姆',
   start_url: './index.html',
   display: 'fullscreen',
   orientation: 'landscape',
@@ -191,7 +191,7 @@ write(path.join(tapDir, 'manifest.webmanifest'), JSON.stringify({
   icons: hasWebIcons ? [
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    { src: 'icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
   ] : []
 }, null, 2));
 write(path.join(tapDir, 'capacitor.config.json'), JSON.stringify({

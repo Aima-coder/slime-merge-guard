@@ -34,20 +34,20 @@ const valuesDir = path.join(res, 'values');
 fs.mkdirSync(valuesDir, { recursive: true });
 const bgXml = `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#5EC6E8</color>
+    <color name="ic_launcher_background">#141026</color>
 </resources>
 `;
 fs.writeFileSync(path.join(valuesDir, 'ic_launcher_background.xml'), bgXml);
-console.log('自适应图标背景色 -> #5EC6E8');
+console.log('自适应图标背景色 -> #141026');
 
 /* ---------- 3. 应用名 ---------- */
 const stringsPath = path.join(valuesDir, 'strings.xml');
 if (fs.existsSync(stringsPath)) {
   let s = fs.readFileSync(stringsPath, 'utf8');
-  s = s.replace(/<string name="app_name">[^<]*<\/string>/, '<string name="app_name">史莱姆合成守卫战</string>')
-       .replace(/<string name="title_activity_main">[^<]*<\/string>/, '<string name="title_activity_main">史莱姆合成守卫战</string>');
+  s = s.replace(/<string name="app_name">[^<]*<\/string>/, '<string name="app_name">战斗吧！史莱姆</string>')
+       .replace(/<string name="title_activity_main">[^<]*<\/string>/, '<string name="title_activity_main">战斗吧！史莱姆</string>');
   fs.writeFileSync(stringsPath, s);
-  console.log('应用名 -> 史莱姆合成守卫战');
+  console.log('应用名 -> 战斗吧！史莱姆');
 }
 
 /* ---------- 4. 强制横屏 + 全屏主题 ---------- */

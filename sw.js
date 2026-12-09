@@ -1,8 +1,8 @@
-/* 史莱姆合成守卫战 · Service Worker
+/* 战斗吧！史莱姆 · Service Worker
  * 目标：装到手机主屏后，第二次打开可以完全离线启动。
  * 策略：图片缓存优先（不常变）；HTML/JS 网络优先（改了代码立刻生效，离线回退缓存）
  */
-const VERSION = 'v1.0.9';
+const VERSION = 'v1.1.0';
 const CACHE = 'slime-' + VERSION;
 
 const ASSETS = [

@@ -75,7 +75,7 @@
     share: function (opts) {
       var sh = SG.SHARE || {};
       var o = {
-        title: (opts && opts.title) || sh.title || '史莱姆合成守卫战',
+        title: (opts && opts.title) || sh.title || '战斗吧！史莱姆',
         imageUrl: (opts && opts.image) || sh.image || '',
         query: (opts && opts.query) || ''
       };

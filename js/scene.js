@@ -543,44 +543,54 @@
 
     // 标题（横屏刘海在左侧，避让安全区）
     var padL = (SG.SAFE && SG.SAFE.l) || 0;
-    U.txt(ctx, '史莱姆守卫', 14 + padL * .8, 22, 18, T.text, 'left', 800);
-    U.txt(ctx, 'SLIME GUARD V4', 14 + padL * .8, 42, 9, T.soft, 'left', 700, false);
+    var padR = (SG.SAFE && SG.SAFE.r) || 0;
+    var VW = SG.VW;
+    var x = 14 + padL * .8;
+    U.txt(ctx, '战斗吧！史莱姆', x, 23, 19, T.text, 'left', 800);
+    U.txt(ctx, 'BATTLE SLIME V4', x + 1, 44, 8.5, T.soft, 'left', 700, false);
 
-    U.chip(ctx, 'coin', 176, 12, 108, 36, '币', SG.FMT(s.coins), T.gold, { size: 14 });
-    U.chip(ctx, 'gem', 290, 12, 88, 36, '钻', '' + s.gems, T.blue, { size: 14 });
-    U.chip(ctx, 'kills', 384, 12, 104, 36, '⚔', SG.FMT(s.kills), '#C07C36', { size: 14 });
+    /* 货币：整组放大，跟着标题走，后面渐变到关卡卡 */
+    var cy = 11, chh = 42, cx1 = x + 142;
+    U.chip(ctx, 'coin', cx1, cy, 112, chh, '币', SG.FMT(s.coins), T.gold, { size: 15.5 });
+    U.chip(ctx, 'gem', cx1 + 119, cy, 92, chh, '钻', '' + s.gems, T.blue, { size: 15.5 });
+    U.chip(ctx, 'kills', cx1 + 218, cy, 100, chh, '⚔', SG.FMT(s.kills), '#C07C36', { size: 15.5 });
 
-    // 关卡卡（两行，波次不再和色块重叠）
-    var sx = 496, sw = 228, sh = 48, sy = 8;
+    /* 右侧功能组全部贴右：屏幕越宽，按钮越往右，不会挤在中间 */
+    var right = VW - 12 - padR;
+    var menus = [['gallery', '图鉴'], ['achievements', '成就'], ['genes', '基因'], ['buffs', '属性'], ['settings', '设置']];
+    var mgap = 6, mw = 56, mh = 42;
+    var menuW = menus.length * mw + (menus.length - 1) * mgap;
+    var tailW = 50 + 6 + 50 + 6 + 48 + 6 + 96;
+    var groupX = right - (menuW + 12 + tailW);
+    var bx = groupX;
+    menus.forEach(function (m) {
+      U.btn(ctx, 'menu-' + m[0], bx, 10, mw, mh, m[1], { color: T.accent2, size: 14 });
+      bx += mw + mgap;
+    });
+
+    /* 关卡卡：吃掉中间的空档 → 宽屏时自动拉长，把顶栏填满 */
+    var sx = cx1 + 320, sy = 6, sh = 52;
+    var sw = Math.max(150, groupX - 10 - sx);
     U.rect(ctx, sx, sy, sw, sh, 12, T.field, T.line, 1.6, { shadow: false });
     var dm = SG.diffMul();
     U.tag(ctx, sx + 8, sy + 6, dm.name, dm.color, 9);
     var total = s.endless ? null : SG.wavesForStage(s.stage);
-    U.txt(ctx, s.endless ? '无尽' : '第 ' + s.stage + ' 关', sx + 48, sy + 14, 14, T.text, 'left', 800);
+    U.txt(ctx, s.endless ? '无尽' : '第 ' + s.stage + ' 关', sx + 46, sy + 15, 15, T.text, 'left', 800);
     var waveTxt = s.endless ? ('第 ' + s.wave + ' 波') : ('第 ' + s.wave + ' / ' + total + ' 波');
-    U.txt(ctx, waveTxt, sx + sw - 10, sy + 14, 11, T.soft, 'right', 700, false);
-    // 波次进度（用进度条，取代容易和文字重叠的小色块）
+    U.txt(ctx, waveTxt, sx + sw - 8, sy + 15, 10.5, T.soft, 'right', 700, false);
+    // 波次进度 + 场上数量（同一行，互不压字）
     var prog = s.endless ? Math.min(1, (s.enemies.length + s.spawnQueue.length) / Math.max(1, 5 + SG.effStage() * 2 + s.wave * 2))
       : (s.wave - 1 + (s.waveActive ? 0.5 : 1)) / Math.max(1, total);
-    U.progress(ctx, sx + 8, sy + 30, sw - 16, 8, Math.max(0, Math.min(1, prog)), dm.color);
-    // 剩余敌人
-    U.txt(ctx, s.enemies.length ? ('场上 ' + s.enemies.length) : '待命', sx + sw - 10, sy + 34, 9, T.faint, 'right', 700, false);
+    U.progress(ctx, sx + 8, sy + 35, sw - 78, 7, Math.max(0, Math.min(1, prog)), dm.color);
+    U.txt(ctx, s.enemies.length ? ('场上 ' + s.enemies.length) : '待命', sx + sw - 8, sy + 38, 9.5, T.faint, 'right', 700, false);
 
-    /* 右侧功能组全部贴右：屏幕越宽，按钮越往右，不会挤在中间 */
-    var padR = (SG.SAFE && SG.SAFE.r) || 0;
-    var right = SG.VW - 12 - padR;
-    var menus = [['gallery', '图鉴'], ['achievements', '成就'], ['genes', '基因'], ['buffs', '属性'], ['settings', '设置']];
-    var bx = right - 266 - 8 - menus.length * 54;
-    menus.forEach(function (m) {
-      U.btn(ctx, 'menu-' + m[0], bx, 12, 50, 36, m[1], { color: T.accent2, size: 13 });
-      bx += 54;
-    });
-    U.btn(ctx, 'home-btn', right - 266, 12, 48, 36, '首页', { color: T.purple, size: 12 });
-    U.btn(ctx, 'pause', right - 214, 12, 48, 36, s.paused ? '继续' : '暂停', { color: T.accent2, size: 12 });
-    U.btn(ctx, 'speed', right - 162, 12, 48, 36, '×' + s.speed, { color: T.gold, size: 13, textColor: '#6B4A00' });
+    var hx0 = groupX + menuW + 12;
+    U.btn(ctx, 'home-btn', hx0, 10, 50, 42, '首页', { color: T.purple, size: 12.5 });
+    U.btn(ctx, 'pause', hx0 + 56, 10, 50, 42, s.paused ? '继续' : '暂停', { color: T.accent2, size: 12.5 });
+    U.btn(ctx, 'speed', hx0 + 112, 10, 48, 42, '×' + s.speed, { color: T.gold, size: 13.5, textColor: '#6B4A00' });
     var cur = null;
     SG.STYLES.forEach(function (st) { if (st.id === s.style) cur = st; });
-    U.btn(ctx, 'quick-style', right - 110, 12, 110, 36, '画风·' + (cur ? cur.name : '治愈'), { color: T.accent, size: 11 });
+    U.btn(ctx, 'quick-style', hx0 + 166, 10, 96, 42, '画风·' + (cur ? cur.name : '治愈'), { color: T.accent, size: 11.5 });
   }
 
   /* ============================================================

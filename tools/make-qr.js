@@ -43,7 +43,7 @@ const OUT = path.resolve(__dirname, '../docs');
     .pixel { position:absolute; width:10px; height:10px; background:#FFD86E; opacity:.8; }
   </style></head><body>
     <div class="glow g1"></div><div class="glow g2"></div>
-    <h1>史莱姆合成守卫战</h1>
+    <h1>战斗吧！史莱姆</h1>
     <div class="sub">合成 · 塔防 · 20 套画风 · 手机横屏游玩</div>
     <div class="row">
       <div class="card c1">

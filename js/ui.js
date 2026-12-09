@@ -359,10 +359,11 @@
     };
 
     /* ---------- 开关 ---------- */
-    U.toggle = function (ctx, id, x, y, on, label, w) {
+    U.toggle = function (ctx, id, x, y, on, label, w, fs) {
       w = w || 62;
-      var h = 28, tx = x + 148;
-      U.txt(ctx, label, x, y + h / 2 + 1, 16, T.text);
+      fs = fs || 16;
+      var h = Math.max(28, Math.round(fs * 1.6)), tx = x + Math.round(fs * (label.length + 1.4));
+      U.txt(ctx, label, x, y + h / 2 + 1, fs, T.text);
       if (T.style === 'hard') {
         ctx.fillStyle = T.ink; ctx.fillRect(tx, y, w + 4, h + 4);
         ctx.fillStyle = on ? T.good : '#8C7A9C'; ctx.fillRect(tx + 2, y + 2, w, h);

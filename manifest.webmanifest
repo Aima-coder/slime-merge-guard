@@ -1,6 +1,6 @@
 {
-  "name": "史莱姆合成守卫战",
-  "short_name": "史莱姆守卫",
+  "name": "战斗吧！史莱姆",
+  "short_name": "战斗吧史莱姆",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "landscape",
@@ -20,7 +20,7 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

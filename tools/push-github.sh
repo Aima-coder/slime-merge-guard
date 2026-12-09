@@ -20,7 +20,7 @@ if [ "$code" = "404" ]; then
   curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "User-Agent: workbuddy" \
     -H "Content-Type: application/json" \
     "https://api.github.com/user/repos" \
-    -d "{\"name\":\"$REPO\",\"description\":\"史莱姆合成守卫战 · 20 套画风的合成塔防\",\"private\":false,\"has_issues\":true}" \
+    -d "{\"name\":\"$REPO\",\"description\":\"战斗吧！史莱姆 · 20 套画风的合成塔防\",\"private\":false,\"has_issues\":true}" \
     -o .cache/create-repo.json
   grep -o '"full_name": *"[^"]*"' .cache/create-repo.json || true
 else

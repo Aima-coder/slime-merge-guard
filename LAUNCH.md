@@ -51,7 +51,7 @@ node build-platforms.js      # 重新生成三端
 
 ### 第 1 步：拿到安装包（已完成，可直接下）
 
-仓库 Releases 里 `史莱姆合成守卫战 v1.0.x` → 下载 `app-release.apk` → 传手机安装。
+仓库 Releases 里 `战斗吧！史莱姆 v1.0.x` → 下载 `app-release.apk` → 传手机安装。
 这是**已签名**的包，后续版本会用同一张证书，可覆盖升级。
 
 ### 第 2 步：微信小游戏

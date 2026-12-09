@@ -67,7 +67,7 @@ const OUT = path.resolve(__dirname, '../docs');
     .qrt code{font-size:13px;background:#F1EEF7;padding:3px 7px;border-radius:6px}
   </style></head><body>
     <div class="glow g1"></div><div class="glow g2"></div>
-    <h1>iPhone 怎么玩史莱姆守卫</h1>
+    <h1>iPhone 怎么玩战斗吧！史莱姆</h1>
     <div class="sub">不用装 App、不用审核，1 分钟变桌面图标 · 全屏 · 断网也能玩</div>
 
     <div class="row">

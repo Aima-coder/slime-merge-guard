@@ -50,17 +50,21 @@
 
     // 顶部信息：贴屏幕右边缘，不随设计宽度固定在中间
     var HW = (SG.VW || 1280) - (SG.ui.cx || 0);
-    U.chip(ctx, 'coin', HW - 364, 18, 132, 38, '币', SG.FMT(s.coins), T.gold, { size: 14, plus: 'coin-ad' });
-    U.chip(ctx, 'gem', HW - 224, 18, 104, 38, '钻', '' + s.gems, T.blue, { size: 14, plus: 'gem-ad' });
-    U.btn(ctx, 'home-settings', HW - 110, 18, 82, 38, '设置', { color: T.accent2, size: 13 });
+    U.chip(ctx, 'coin', HW - 412, 16, 152, 44, '币', SG.FMT(s.coins), T.gold, { size: 16, plus: 'coin-ad' });
+    U.chip(ctx, 'gem', HW - 252, 16, 118, 44, '钻', '' + s.gems, T.blue, { size: 16, plus: 'gem-ad' });
+    U.btn(ctx, 'home-settings', HW - 124, 16, 100, 44, '设置', { color: T.accent2, size: 15 });
 
     // 标题
-    U.title(ctx, '史莱姆合成守卫战', 640, 96, 46, T.style === 'soft' ? '#4C4034' : T.text, 'center',
+    U.title(ctx, '战斗吧！史莱姆', 640, 94, 54, T.style === 'soft' ? '#4C4034' : T.text, 'center',
       T.style === 'soft' ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.35)');
-    U.txt(ctx, 'SLIME  MERGE  GUARD   ·   V4', 640, 132, 11, T.soft, 'center', 700, false);
+    U.txt(ctx, 'BATTLE  SLIME   ·   V4', 640, 138, 12, T.soft, 'center', 700, false);
 
     /* ---- 左侧立绘台：左右翻看 20 套画风，看中再解锁 ---- */
-    var cx0 = 96, cy0 = 168, cw = 470, ch = 390;
+    /* 版心跟着真实屏幕走：屏幕越宽，立绘台和右侧难度一起放大、贴到左右边缘 */
+    var LX = -(SG.ui.cx || 0) + 50, RXEDGE = HW - 50;
+    var totalW = RXEDGE - LX;
+    var cw = Math.max(470, Math.min(572, totalW * 0.37));
+    var cx0 = LX, cy0 = 160, ch = 438;
     if (SG.ui.browse == null) {
       SG.ui.browse = 0;
       for (var bi = 0; bi < SG.STYLES.length; bi++) if (SG.STYLES[bi].id === s.style) SG.ui.browse = bi;
@@ -74,7 +78,7 @@
     U.rect(ctx, cx0, cy0, cw, ch, 22, T.panel, T.line, T.bw || 2, { shadow: false });
     // 预览舞台：用被浏览画风自己的天空色，才能看出风格
     ctx.save();
-    U.rr(ctx, cx0 + 6, cy0 + 6, cw - 12, ch - 92, 18); ctx.clip();
+    U.rr(ctx, cx0 + 6, cy0 + 6, cw - 12, ch - 104, 18); ctx.clip();
     var pvg = ctx.createLinearGradient(0, cy0, 0, cy0 + ch);
     pvg.addColorStop(0, bTheme.bg1); pvg.addColorStop(1, bTheme.sky3);
     ctx.fillStyle = pvg; ctx.fillRect(cx0, cy0, cw, ch);
@@ -89,64 +93,65 @@
 
     // 立绘：三只，来自被浏览的画风
     var bArt = SG.artOf(bSt.id);
-    var midX = cx0 + cw / 2, baseY = cy0 + 250;
-    bArt.slime(ctx, midX - 100, baseY + 10, 33, 96, { t: t, seed: 2, dir: 1, weaponScale: .82 });
-    bArt.slime(ctx, midX + 100, baseY + 10, 35, 74, { t: t, seed: 5, dir: -1, weaponScale: .82 });
-    bArt.slime(ctx, midX, baseY - 30, 52, 100, { t: t, seed: 1, dir: 1, weaponScale: .88 });
+    var midX = cx0 + cw / 2, baseY = cy0 + 288;
+    bArt.slime(ctx, midX - 108, baseY + 12, 39, 96, { t: t, seed: 2, dir: 1, weaponScale: .82 });
+    bArt.slime(ctx, midX + 108, baseY + 12, 41, 74, { t: t, seed: 5, dir: -1, weaponScale: .82 });
+    bArt.slime(ctx, midX, baseY - 34, 62, 100, { t: t, seed: 1, dir: 1, weaponScale: .88 });
     // 台座
     ctx.beginPath();
-    ctx.ellipse(midX, baseY + 52, 156, 22, 0, 0, Math.PI * 2);
+    ctx.ellipse(midX, baseY + 58, 174, 24, 0, 0, Math.PI * 2);
     ctx.fillStyle = U.alpha('#000000', .10); ctx.fill();
 
     // 左右切换（遍历全部 20 套，未解锁也能先看）
-    U.btn(ctx, 'carousel-prev', cx0 + 8, cy0 + 150, 40, 52, '‹', { color: T.accent, size: 22 });
-    U.btn(ctx, 'carousel-next', cx0 + cw - 48, cy0 + 150, 40, 52, '›', { color: T.accent, size: 22 });
+    U.btn(ctx, 'carousel-prev', cx0 + 8, cy0 + 170, 44, 60, '‹', { color: T.accent, size: 24 });
+    U.btn(ctx, 'carousel-next', cx0 + cw - 52, cy0 + 170, 44, 60, '›', { color: T.accent, size: 24 });
     // 预览区内的文字用「被浏览画风」自己的色，暗底上也看得清
     var pvText = bTheme.dark ? '#F7F2E6' : bTheme.text;
     var pvSoft = bTheme.dark ? 'rgba(247,242,230,.72)' : bTheme.soft;
-    U.txt(ctx, (bIdx + 1) + ' / ' + SG.STYLES.length, cx0 + cw - 18, cy0 + 24, 10, pvSoft, 'right', 700, false);
+    U.txt(ctx, (bIdx + 1) + ' / ' + SG.STYLES.length, cx0 + cw - 18, cy0 + 26, 11, pvSoft, 'right', 700, false);
 
     // 名称 / 副名
-    U.txt(ctx, bSt.name, midX, cy0 + 30, 21, pvText, 'center', 800);
-    U.txt(ctx, bSt.sub, midX, cy0 + 52, 9, pvSoft, 'center', 700, false);
+    U.txt(ctx, bSt.name, midX, cy0 + 34, 23, pvText, 'center', 800);
+    U.txt(ctx, bSt.sub, midX, cy0 + 60, 10, pvSoft, 'center', 700, false);
 
     // 底部按钮：使用中 / 使用 / 看广告解锁
-    var bw2 = 286, bx2 = midX - bw2 / 2, by2 = cy0 + ch - 62;
+    var bw2 = 306, bx2 = midX - bw2 / 2, by2 = cy0 + ch - 66;
     if (bUsing) {
-      U.btn(ctx, 'style-use', bx2, by2, bw2, 46, '✓ 正在使用', { color: T.accent, size: 14 });
+      U.btn(ctx, 'style-use', bx2, by2, bw2, 52, '✓ 正在使用', { color: T.accent, size: 16 });
     } else if (bOpen) {
-      U.btn(ctx, 'style-use', bx2, by2, bw2, 46, '使用这套画风', { color: T.accent, size: 15 });
+      U.btn(ctx, 'style-use', bx2, by2, bw2, 52, '使用这套画风', { color: T.accent, size: 16 });
     } else {
-      var bwA = 138, gapA = 10, bxA = midX - (bwA * 2 + gapA) / 2;
-      U.btn(ctx, 'style-unlock', bxA, by2, bwA, 46, '看广告解锁', { color: T.purple, size: 13 });
-      U.btn(ctx, 'style-gem', bxA + bwA + gapA, by2, bwA, 46, SG.STYLE_GEM + ' 钻解锁', { color: T.gold, size: 13, textColor: '#6B4A00' });
-      U.rect(ctx, midX - 96, by2 - 26, 192, 19, 9, 'rgba(20,16,26,.55)', null, 0, { shadow: false });
-      U.txt(ctx, '解锁后永久可用 · 不影响存档', midX, by2 - 16, 9, '#FFFFFF', 'center', 600, false);
+      var bwA = 152, gapA = 10, bxA = midX - (bwA * 2 + gapA) / 2;
+      U.btn(ctx, 'style-unlock', bxA, by2, bwA, 52, '看广告解锁', { color: T.purple, size: 14 });
+      U.btn(ctx, 'style-gem', bxA + bwA + gapA, by2, bwA, 52, SG.STYLE_GEM + ' 钻解锁', { color: T.gold, size: 14, textColor: '#6B4A00' });
+      U.rect(ctx, midX - 100, by2 - 28, 200, 20, 10, 'rgba(20,16,26,.55)', null, 0, { shadow: false });
+      U.txt(ctx, '解锁后永久可用 · 不影响存档', midX, by2 - 18, 10, '#FFFFFF', 'center', 600, false);
     }
 
     /* ---- 右侧难度 ---- */
-    var rx = 596, ry = 168;
+    var rx = cx0 + cw + 42, ry = 160;
+    var rw = RXEDGE - rx;
     var onBg = T.dark ? T.white : T.text;
     var onBg2 = T.dark ? U.alpha(T.white, .72) : T.soft;
-    U.txt(ctx, '选择难度', rx, ry + 14, 16, onBg, 'left', 800);
-    U.txt(ctx, '越难 · 奖励越高 · 排行越靠前', rx + 90, ry + 14, 11, onBg2, 'left', 600, false);
+    U.txt(ctx, '选择难度', rx, ry + 12, 19, onBg, 'left', 800);
+    U.txt(ctx, '越难 · 奖励越高 · 挑战越大', rx + 104, ry + 12, 12, onBg2, 'left', 600, false);
+    var dw = (rw - 18) / 2, dh = 122;
     SG.DIFFS.forEach(function (d, i) {
-      var dw = 292, dh = 104;
-      var x = rx + (i % 2) * (dw + 16), y = ry + 30 + Math.floor(i / 2) * (dh + 12);
+      var x = rx + (i % 2) * (dw + 18), y = ry + 34 + Math.floor(i / 2) * (dh + 12);
       var open = SG.canPlayDiff(d.id);
       var on = s.difficulty === d.id && !s.endless;
       U.rect(ctx, x, y, dw, dh, 14, open ? T.panel : T.field, on ? d.color : T.line, on ? 2.6 : 1.4, { shadow: false });
       // 色标
       ctx.beginPath();
-      if (T.style === 'soft') { ctx.arc(x + 26, y + 28, 10, 0, Math.PI * 2); }
-      else { ctx.rect(x + 16, y + 18, 20, 20); }
+      if (T.style === 'soft') { ctx.arc(x + 28, y + 30, 11, 0, Math.PI * 2); }
+      else { ctx.rect(x + 17, y + 19, 22, 22); }
       ctx.fillStyle = open ? d.color : T.faint; ctx.fill();
-      U.txt(ctx, d.name, x + 46, y + 22, 17, open ? T.text : T.faint, 'left', 800);
-      U.txt(ctx, d.tag, x + dw - 14, y + 24, 10, open ? U.alpha(d.color, .95) : T.faint, 'right', 700, false);
-      U.txt(ctx, d.desc, x + 16, y + 56, 11, open ? T.soft : T.faint, 'left', 600, false);
-      U.txt(ctx, '哥布林血量 ×' + d.hp + ' · 奖励 ×' + d.reward, x + 16, y + 78, 10, open ? T.soft : T.faint, 'left', 600, false);
+      U.txt(ctx, d.name, x + 52, y + 24, 19, open ? T.text : T.faint, 'left', 800);
+      U.txt(ctx, d.tag, x + dw - 16, y + 26, 11, open ? U.alpha(d.color, .95) : T.faint, 'right', 700, false);
+      U.txt(ctx, d.desc, x + 18, y + 62, 12, open ? T.soft : T.faint, 'left', 600, false);
+      U.txt(ctx, '哥布林血量 ×' + d.hp + ' · 奖励 ×' + d.reward, x + 18, y + 90, 11, open ? T.soft : T.faint, 'left', 600, false);
       if (!open) {
-        U.txt(ctx, '通关 ' + d.unlockStage + ' 关解锁', x + dw - 14, y + 22, 10, T.faint, 'right', 700, false);
+        U.txt(ctx, '通关 ' + d.unlockStage + ' 关解锁', x + dw - 16, y + 50, 11, T.faint, 'right', 700, false);
         SG.ui.reg('lock-diff', x, y, dw, dh, d.id);
       } else {
         SG.ui.reg('diff-' + d.id, x, y, dw, dh, d.id);
@@ -154,24 +159,26 @@
     });
 
     // 开始按钮
-    var by = ry + 30 + 2 * 116;
-    U.btn(ctx, 'start', rx, by, 600, 68, '开 始 冒 险  →', { color: T.accent, size: 24 });
+    var by = ry + 34 + 2 * (dh + 12);
+    U.btn(ctx, 'start', rx, by, rw, 80, '开 始 冒 险  →', { color: T.accent, size: 28 });
     U.txt(ctx, '当前进度：第 ' + s.stage + ' 关 · 图鉴 ' + Object.keys(s.unlocked).length + '/100 · 累计杀敌 ' + SG.FMT(s.kills),
-      rx + 300, by + 84, 11, T.dark ? U.alpha(T.white, .66) : T.soft, 'center', 600, false);
+      rx + rw / 2, by + 100, 12, T.dark ? U.alpha(T.white, .66) : T.soft, 'center', 600, false);
 
-    // 次要入口
-    var funcs = [['leaderboard', '排行榜'], ['daily', '每日'], ['gallery', '图鉴'], ['achievements', '成就'], ['mail', '邮箱'], ['endless', '无尽 ∞']];
+    // 次要入口（排行榜先下线：单机没联网没数据）
+    var funcs = [['daily', '每日'], ['gallery', '图鉴'], ['achievements', '成就'], ['mail', '邮箱'], ['endless', '无尽 ∞']];
     var mailN = SG.mailUnread();
+    var navGap = 10, navW = (rw - navGap * (funcs.length - 1)) / funcs.length;
     funcs.forEach(function (f, i) {
       var bid = f[0] === 'endless' ? 'start-endless' : 'home-' + f[0];
-      U.btn(ctx, bid, rx + i * 100, by + 104, 96, 44, f[1], {
-        color: f[0] === 'endless' ? SG.diffById('endless').color : (i === 0 ? T.gold : (f[0] === 'mail' ? T.blue : T.accent2)), size: 13
+      var nx = rx + i * (navW + navGap);
+      U.btn(ctx, bid, nx, by + 124, navW, 54, f[1], {
+        color: f[0] === 'endless' ? SG.diffById('endless').color : (i === 0 ? T.gold : (f[0] === 'mail' ? T.blue : T.accent2)), size: 15
       });
       if (f[0] === 'mail' && mailN > 0) {
-        ctx.beginPath(); ctx.arc(rx + i * 100 + 88, by + 112, 7, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(nx + navW - 14, by + 134, 8, 0, Math.PI * 2);
         ctx.fillStyle = T.bad; ctx.fill();
         ctx.strokeStyle = T.panel; ctx.lineWidth = 2; ctx.stroke();
-        U.txt(ctx, mailN > 9 ? '9' : '' + mailN, rx + i * 100 + 88, by + 113, 7, '#fff', 'center', 800, false);
+        U.txt(ctx, mailN > 9 ? '9' : '' + mailN, nx + navW - 14, by + 135, 8, '#fff', 'center', 800, false);
       }
     });
 
@@ -180,7 +187,7 @@
     var nextMs = null;
     SG.MILESTONES.forEach(function (m) { if (n < m.n && !nextMs) nextMs = m; });
     if (nextMs) {
-      U.txt(ctx, '再解锁 ' + (nextMs.n - n) + ' 只史莱姆 → 钻石 +' + nextMs.gem, 640, 690, 11, T.soft, 'center', 600, false);
+      U.txt(ctx, '再解锁 ' + (nextMs.n - n) + ' 只史莱姆 → 钻石 +' + nextMs.gem, cx0 + cw / 2, 620, 12, T.soft, 'center', 600, false);
     }
   }
 
@@ -869,51 +876,54 @@
    * ============================================================ */
   function settings(ctx, s, t) {
     var U = SG.U, T = U.T;
-    var innerX = PX + 22, innerW = PW - 44;
-    U.txt(ctx, '画风', innerX, HEAD, 13, T.text, 'left', 800);
-    U.txt(ctx, '20 套 · 在首页立绘台左右切换 · 存档与进度完全通用', innerX + 40, HEAD, 10, T.soft, 'left', 600, false);
+    var innerX = PX + 26, innerW = PW - 52;
+    U.txt(ctx, '画风', innerX, HEAD + 2, 17, T.text, 'left', 800);
+    U.txt(ctx, '20 套 · 在首页立绘台左右切换 · 存档与进度完全通用', innerX + 54, HEAD + 2, 12, T.soft, 'left', 600, false);
     var curSt = SG.styleById(s.style);
     var curTh = SG.THEME[s.style];
-    var scw = 380, sch = 150;
-    U.rect(ctx, innerX, HEAD + 16, scw, sch, 14, T.panel, T.accent, 2.2, { shadow: false });
+    var scw = Math.min(600, innerW * 0.47), sch = 188;
+    U.rect(ctx, innerX, HEAD + 20, scw, sch, 16, T.panel, T.accent, 2.2, { shadow: false });
     ctx.save();
-    U.rr(ctx, innerX + 4, HEAD + 20, 118, sch - 8, 10); ctx.clip();
-    var sg3 = ctx.createLinearGradient(0, HEAD + 20, 0, HEAD + 20 + sch);
+    U.rr(ctx, innerX + 5, HEAD + 25, 148, sch - 10, 12); ctx.clip();
+    var sg3 = ctx.createLinearGradient(0, HEAD + 25, 0, HEAD + 25 + sch);
     sg3.addColorStop(0, curTh.bg1); sg3.addColorStop(1, curTh.sky3);
-    ctx.fillStyle = sg3; ctx.fillRect(innerX + 4, HEAD + 20, 118, sch);
-    ctx.fillStyle = curTh.hill3; ctx.fillRect(innerX + 4, HEAD + 20 + sch - 34, 118, 34);
-    art().slime(ctx, innerX + 63, HEAD + 20 + sch - 42, 22, 100, { t: t, seed: 1 });
+    ctx.fillStyle = sg3; ctx.fillRect(innerX + 5, HEAD + 25, 148, sch);
+    ctx.fillStyle = curTh.hill3; ctx.fillRect(innerX + 5, HEAD + 25 + sch - 46, 148, 46);
+    art().slime(ctx, innerX + 79, HEAD + 25 + sch - 56, 28, 100, { t: t, seed: 1 });
     ctx.restore();
-    U.txt(ctx, '当前画风', innerX + 136, HEAD + 40, 10, T.soft, 'left', 600, false);
-    U.txt(ctx, curSt.name, innerX + 136, HEAD + 66, 19, T.text, 'left', 800);
-    U.txt(ctx, curSt.desc, innerX + 136, HEAD + 92, 10, T.soft, 'left', 600, false);
+    var tx0 = innerX + 172;
+    U.txt(ctx, '当前画风', tx0, HEAD + 44, 12, T.soft, 'left', 600, false);
+    U.txt(ctx, curSt.name, tx0, HEAD + 74, 24, T.text, 'left', 800);
+    U.txt(ctx, curSt.desc, tx0, HEAD + 106, 13, T.soft, 'left', 600, false);
     var gotStyles = 0;
     SG.STYLES.forEach(function (st) { if (SG.styleUnlocked(st.id)) gotStyles++; });
-    U.txt(ctx, '已解锁 ' + gotStyles + ' / 20', innerX + 136, HEAD + 116, 10, T.accent, 'left', 700, false);
-    U.btn(ctx, 'goto-style', innerX + 136, HEAD + 132, 132, 28, '去首页挑选', { color: T.accent2, size: 11 });
+    U.txt(ctx, '已解锁 ' + gotStyles + ' / 20', tx0, HEAD + 134, 13, T.accent, 'left', 700, false);
+    U.btn(ctx, 'goto-style', tx0, HEAD + 148, 184, 38, '去首页挑选 ›', { color: T.accent2, size: 14 });
 
-    var ay = HEAD + 204;
-    U.rect(ctx, innerX, ay, innerW * .46, 138, 15, T.field, 'rgba(0,0,0,.05)', 1.2, { shadow: false });
-    U.txt(ctx, '声音', innerX + 18, ay + 24, 13, T.text, 'left', 800);
-    U.toggle(ctx, 'set-music', innerX + 18, ay + 42, s.settings.music, '背景音乐');
-    U.toggle(ctx, 'set-sfx', innerX + 18, ay + 86, s.settings.sfx, '游戏音效');
-    U.txt(ctx, '存档每 2 秒自动写入', innerX + 18, ay + 122, 9, T.soft, 'left', 600, false);
-
-    var hx = innerX + innerW * .46 + 16, hw = innerW - innerW * .46 - 16;
-    U.rect(ctx, hx, ay, hw, 138, 15, T.field, 'rgba(0,0,0,.05)', 1.2, { shadow: false });
-    U.txt(ctx, '怎么玩', hx + 18, ay + 24, 13, T.text, 'left', 800);
+    /* 右侧：怎么玩（和画风卡同高，把整行填满） */
+    var hx = innerX + scw + 18, hw = innerW - scw - 18;
+    U.rect(ctx, hx, HEAD + 20, hw, sch, 16, T.field, 'rgba(0,0,0,.05)', 1.2, { shadow: false });
+    U.txt(ctx, '怎么玩', hx + 22, HEAD + 48, 17, T.text, 'left', 800);
     [
       '拖动合成区的史莱姆到三路战场，它会自动攻击',
       '两个同级拖到一起合成，点击格子右上「卖」可出售',
       '点击战斗史莱姆可收回合成区继续合成',
       '九宫格满后按钮变「一键合成」· 空格暂停 · Esc 关闭'
     ].forEach(function (line, i) {
-      U.txt(ctx, '· ' + line, hx + 18, ay + 48 + i * 22, 10, T.soft, 'left', 600, false);
+      U.txt(ctx, '· ' + line, hx + 22, HEAD + 86 + i * 30, 12.5, T.soft, 'left', 600, false);
     });
 
-    U.btn(ctx, 'help-reset', innerX, FOOT - 56, 200, 44, '重置存档', { color: T.bad, size: 13 });
-    U.txt(ctx, '重置会清空金币、钻石、图鉴与关卡进度', innerX + 216, FOOT - 33, 10, T.faint, 'left', 600, false);
-    U.txt(ctx, 'V4 · 3 画风 / 100 英雄 / 14 哥布林 / 4 难度 / 排行榜', PX + PW - 22, FOOT - 33, 10, T.faint, 'right', 600, false);
+    /* 声音：一条横排，铺满宽度 */
+    var ay = HEAD + 224;
+    U.rect(ctx, innerX, ay, innerW, 134, 16, T.field, 'rgba(0,0,0,.05)', 1.2, { shadow: false });
+    U.txt(ctx, '声音', innerX + 22, ay + 30, 17, T.text, 'left', 800);
+    U.toggle(ctx, 'set-music', innerX + 150, ay + 50, s.settings.music, '背景音乐', 86, 18);
+    U.toggle(ctx, 'set-sfx', innerX + 470, ay + 50, s.settings.sfx, '游戏音效', 86, 18);
+    U.txt(ctx, '存档每 2 秒自动写入', innerX + innerW - 22, ay + 66, 11.5, T.faint, 'right', 600, false);
+
+    U.btn(ctx, 'help-reset', innerX, FOOT - 76, 220, 50, '重置存档', { color: T.bad, size: 15 });
+    U.txt(ctx, '重置会清空金币、钻石、图鉴与关卡进度', innerX + 238, FOOT - 51, 11.5, T.faint, 'left', 600, false);
+    U.txt(ctx, 'V4 · 20 画风 / 100 英雄 / 14 哥布林 / 4 难度', PX + PW - 24, FOOT - 51, 11.5, T.faint, 'right', 600, false);
   }
 
   /* ============================================================

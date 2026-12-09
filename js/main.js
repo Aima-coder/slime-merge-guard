@@ -354,6 +354,16 @@
     /* ---- 弹窗 ---- */
     if (s.screen) {
       if (id === 'close-screen') { s.screen = ''; SG.ui.scroll = 0; return; }
+      /* 设置页「去首页挑选」：直接落地到首页的图鉴（战斗中先回首页） */
+      if (id === 'goto-style') {
+        if (!s.home) SG.backHome();
+        s.screen = 'gallery';
+        SG.ui.galleryTab = 'slime';
+        SG.ui.scrollToSel = false;
+        SG.ui.scroll = 0;
+        SG.ui.stylePick = false;
+        return;
+      }
       if (id.indexOf('menu-') === 0 && !s.home) { s.screen = id.slice(5); SG.ui.scroll = 0; if (s.screen === 'gallery') SG.ui.scrollToSel = true; return; }
       if (id === 'tab-slime' || id === 'tab-goblin') { SG.ui.galleryTab = id.slice(4); SG.ui.scrollToSel = true; return; }
       if (id === 'gallery-style-prev' || id === 'gallery-style-next') {
@@ -429,7 +439,6 @@
         }
         return;
       }
-      if (id === 'goto-style') { s.screen = ''; SG.toast('在首页立绘台用 ‹ › 挑选画风', '#B098D8'); return; }
       if (id === 'lock-diff') { SG.toast('通过第 ' + SG.diffById(d).unlockStage + ' 关后解锁', '#D97A6A'); return; }
       if (id.indexOf('diff-') === 0) { s.difficulty = id.slice(5); s.endless = false; SG.save(); return; }
       if (id === 'start') { SG.startRun(s.difficulty, false, true); return; }
@@ -438,7 +447,6 @@
         SG.startRun('endless', true, true); return;
       }
       if (id === 'home-settings') { s.screen = 'settings'; SG.ui.scroll = 0; return; }
-      if (id === 'home-leaderboard') { s.screen = 'leaderboard'; SG.ui.lbKind = 'gallery'; return; }
       if (id === 'home-daily') { s.screen = 'daily'; return; }
       if (id === 'home-gallery') { s.screen = 'gallery'; SG.ui.scrollToSel = true; return; }
       if (id === 'home-achievements') { s.screen = 'achievements'; SG.ui.scroll = 0; return; }

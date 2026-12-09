@@ -103,7 +103,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: 史莱姆合成守卫战 v1.0.${{ github.run_number }}
+          name: 战斗吧！史莱姆 v1.0.${{ github.run_number }}
           body: |
             自动构建的安卓安装包（TapTap 上架用）。
 

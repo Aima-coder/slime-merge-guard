@@ -25,7 +25,8 @@ function ok(name, cond, extra) {
   const sty = await st(() => SG.ui.regions.filter(r => r.id === 'carousel-prev' || r.id === 'carousel-next' || r.id === 'style-use' || r.id === 'style-unlock').map(r => r.id));
   ok('首页有画风左右切换与使用/解锁按钮', sty.indexOf('carousel-prev') >= 0 && sty.indexOf('carousel-next') >= 0 && (sty.indexOf('style-use') >= 0 || sty.indexOf('style-unlock') >= 0), sty.join(','));
   const b0 = await st(() => SG.ui.browse);
-  await page.mouse.click(538, 344);   // carousel-next 中心
+  const nx = await st(() => { const r = SG.ui.regions.find(x => x.id === 'carousel-next'); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; });
+  await page.mouse.click(nx.x, nx.y);   // carousel-next 中心（按当前布局取坐标）
   await page.waitForTimeout(250);
   const b1 = await st(() => SG.ui.browse);
   ok('左右键可翻看画风', b0 !== b1, 'browse ' + b0 + ' -> ' + b1);
