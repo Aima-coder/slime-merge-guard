@@ -16,7 +16,6 @@
   SG.ui.galleryTab = 'slime';
   SG.ui.selectedHero = 1;
   SG.ui.selectedGoblin = 0;
-  SG.ui.demoAd = null;
   SG.ui.achFilter = 'all';
   SG.ui.geneSel = 'atk';
   SG.ui.lbKind = 'gallery';
@@ -681,7 +680,7 @@
     var cost = SG.buyCost();
     U.btn(ctx, 'buy', g.x, 434, 96, 46, '招募 ' + cost, { color: T.blue, disabled: s.coins < cost, size: 13 });
     U.btn(ctx, 'merge', g.x + 104, 434, 96, 46, full ? '一键合成' : '合 成', { color: full ? T.gold : T.accent, size: 14, textColor: full ? '#6B4A00' : '#fff' });
-    U.btn(ctx, 'hero-ad', g.x + 208, 434, 96, 46, '广告·最高级', { color: T.purple, size: 11 });
+    U.btn(ctx, 'hero-ad', g.x + 208, 434, 96, 46, '免费·最高级', { color: T.purple, size: 11 });
 
     /* ---- 老虎机 ---- */
     var sx = g.x - 8, sy = 490, sw = 312, sh = 212;
@@ -725,7 +724,7 @@
     } else {
       U.txt(ctx, '拉摇杆抽 Buff · 越拉越贵', sx + 12, sy + 106, 10, T.soft, 'left', 700, false);
     }    U.btn(ctx, 'spin', sx + 10, sy + 118, 178, 36, '抽取 Buff', { color: T.accent, size: 13 });
-    U.btn(ctx, 'spin-ad', sx + 194, sy + 118, 108, 36, '广告免CD', { color: T.purple, size: 11 });
+    U.btn(ctx, 'spin-ad', sx + 194, sy + 118, 108, 36, '免费免CD', { color: T.purple, size: 11 });
 
     // 当前 Buff 一览（实心圆，单行排布，留出与按钮的间距）
     var by = sy + 186;
@@ -1126,75 +1125,6 @@
   }
 
   /* ============================================================
-   * 激励视频演示层（最顶层，永远盖在所有面板/弹窗之上）
-   * 之前它画在 drawOverlays 里，会被 stylePicker / 结算 / 失败面板盖住，
-   * 而点击又被 demoAd 分支拦死 → 点不到关闭、也退不出画风墙（死锁）。
-   * 现在由 main.js 在主循环最后调用，并自带全屏点击兜底：
-   * 点任何空白处 = 关闭（不给奖励），绝不会卡住。
-   * ============================================================ */
-  SG.drawAdLayer = function (ctx) {
-    var ad = SG.ui.demoAd;
-    if (!ad) return;
-    var U = SG.U, T = U.T, VW = SG.VW;
-    var t = performance.now() / 1000;
-    var dur = ad.dur || 4;
-    var prog = Math.min(1, ad.t / dur);
-    var done = prog >= 1;
-    var cx = VW / 2;
-
-    ctx.save();
-    SG.ui.regOX = 0;
-    /* 遮罩：直接按画布像素铺满整张屏（含 4:3 平板上下多出来的背景条、宽屏两侧），
-       这样任何尺寸下都不会漏边。画完立刻恢复变换。 */
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = 'rgba(16,12,10,.9)';
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.restore();
-
-    var pw = Math.min(620, VW - 64), ph = 380;
-    var px = Math.round(cx - pw / 2), py = Math.round((720 - ph) / 2);
-
-    /* 全屏兜底：任何位置都能关（先注册，优先级低于下面的按钮） */
-    SG.ui.reg('demo-block', 0, 0, VW, 720);
-
-    /* 卡片 */
-    U.panel(ctx, px, py, pw, ph, {});
-    U.txt(ctx, '激励视频 · 演示位', cx, py + 44, 23, T.text, 'center', 800);
-    U.txt(ctx, '上架后会换成平台的激励视频，这里是 ' + dur + ' 秒模拟', cx, py + 74, 12, T.soft, 'center', 600, false);
-
-    /* 右上角 × */
-    var clx = px + pw - 40, cly = py + 14;
-    U.rect(ctx, clx - 15, cly - 15, 30, 30, 15, 'rgba(0,0,0,.16)', T.line, 1.2, { shadow: false });
-    U.txt(ctx, '✕', clx, cly + 1, 15, T.soft, 'center', 700, false);
-    SG.ui.reg('demo-close', clx - 22, cly - 22, 44, 44);
-
-    /* 一排史莱姆 */
-    for (var i = 0; i < 6; i++) {
-      art().slime(ctx, cx - 230 + i * 92, py + 142 + Math.sin(t * 3 + i) * 9, 24, (i * 13 + 3) % 100 + 1, { t: t, seed: i });
-    }
-
-    /* 进度 */
-    U.progress(ctx, px + 60, py + 200, pw - 120, 14, prog, T.accent);
-    var hint = ad.hintAt && (t - ad.hintAt < 1.5);
-    U.txt(ctx,
-      hint ? '还差 ' + Math.max(0, Math.ceil(dur - ad.t)) + ' 秒，看完才能领奖励'
-        : (done ? '奖励已就绪' : '观看进度 ' + Math.round(prog * 100) + '% · 还需 ' + Math.ceil(dur - ad.t) + ' 秒'),
-      cx, py + 232, 13, hint ? T.bad : (done ? T.accent : T.soft), 'center', hint ? 800 : 600, false);
-
-    /* 主按钮：看满 4 秒才能领；没看完点它只提示，不会关掉（想走点空白/×） */
-    var bw = 240, bh = 46, bx = Math.round(cx - bw / 2), by = py + 262;
-    U.btn(ctx, 'demo-claim', bx, by, bw, bh, done ? '领取奖励' : '观看中… ' + Math.round(prog * 100) + '%',
-      { size: 15, disabled: !done, color: T.accent });
-
-    /* 底部：随时可走 */
-    U.txt(ctx, done ? '不想要奖励？点任意空白处关闭' : '不想等了？点任意空白处关闭（不发奖励）',
-      cx, py + ph - 30, 11, T.soft, 'center', 600, false);
-
-    ctx.restore();
-  };
-
-  /* ============================================================
    * 主渲染
    * ============================================================ */
   /* ============================================================
@@ -1288,9 +1218,4 @@
     ctx.restore();
   };
 
-  /* 幂等：已经在播就不再重置，避免连点把进度刷回 0 */
-  SG.ui.showDemoAd = function (cb) {
-    if (SG.ui.demoAd) return;
-    SG.ui.demoAd = { t: 0, cb: cb, dur: 4 };
-  };
 })(typeof window !== 'undefined' ? window : globalThis);

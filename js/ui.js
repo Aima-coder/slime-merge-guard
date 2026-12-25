@@ -276,7 +276,8 @@
       U.txt(ctx, mark, cx, cy + 1, Math.min(13, icon * .55), '#fff', 'center', 700, false);
       U.txt(ctx, value, x + icon + 14, cy + 1, opts.size || 15,
         (SG.shade && SG.shade(T.inkStrong, 18)) || '#3A3444', 'left', 700, false);
-      // 右侧「+」：看广告领取（不打断战斗，纯增益）
+      /* 命中区倒序优先：先登记整块 chip，再登记右侧「+」，否则「+」会被 chip 抢走 */
+      if (id && SG.ui) SG.ui.reg(id, x, y, w, h);
       if (opts.plus) {
         var pr = Math.min(h, 22) / 2;
         var pxc = x + w - pr - 5, pyc = y + h / 2;
@@ -286,7 +287,6 @@
         U.txt(ctx, '+', pxc, pyc + 1, pr * 1.5, '#fff', 'center', 800, false);
         if (SG.ui) SG.ui.reg(opts.plus, pxc - pr - 3, pyc - pr - 3, pr * 2 + 6, pr * 2 + 6);
       }
-      if (id && SG.ui) SG.ui.reg(id, x, y, w, h);
       return U;
     };
 

@@ -145,18 +145,12 @@
     U.txt(ctx, bSt.name, midX, cy0 + 34, 23, pvText, 'center', 800);
     U.txt(ctx, bSt.sub, midX, cy0 + 60, 10, pvSoft, 'center', 700, false);
 
-    // 底部按钮：使用中 / 使用 / 看广告解锁
+    // 底部按钮：无广告版 20 套画风全部免费直接使用
     var bw2 = 306, bx2 = midX - bw2 / 2, by2 = cy0 + ch - 66;
     if (bUsing) {
       U.btn(ctx, 'style-use', bx2, by2, bw2, 52, '✓ 正在使用', { color: T.accent, size: 16 });
-    } else if (bOpen) {
-      U.btn(ctx, 'style-use', bx2, by2, bw2, 52, '使用这套画风', { color: T.accent, size: 16 });
     } else {
-      var bwA = 152, gapA = 10, bxA = midX - (bwA * 2 + gapA) / 2;
-      U.btn(ctx, 'style-unlock', bxA, by2, bwA, 52, '看广告解锁', { color: T.purple, size: 14 });
-      U.btn(ctx, 'style-gem', bxA + bwA + gapA, by2, bwA, 52, SG.STYLE_GEM + ' 钻解锁', { color: T.gold, size: 14, textColor: '#6B4A00' });
-      U.rect(ctx, midX - 100, by2 - 28, 200, 20, 10, 'rgba(20,16,26,.55)', null, 0, { shadow: false });
-      U.txt(ctx, '解锁后永久可用 · 不影响存档', midX, by2 - 18, 10, '#FFFFFF', 'center', 600, false);
+      U.btn(ctx, 'style-use', bx2, by2, bw2, 52, '免费使用这套画风', { color: T.accent, size: 16 });
     }
 
     /* ---- 右侧难度 ---- */
@@ -709,7 +703,7 @@
       });
       U.txt(ctx, '下一级：' + nxt, big, dy0 + 360, 11, T.soft, 'center', 600, false);
     }
-    U.btn(ctx, 'gene-ad', dx0 + 20, dy0 + 380, dw - 40, 42, '看广告 · 钻石 +3', { color: T.purple, size: 12 });
+    U.btn(ctx, 'gene-ad', dx0 + 20, dy0 + 380, dw - 40, 42, '免费领取 · 钻石 +3', { color: T.purple, size: 12 });
     U.txt(ctx, '通关 / 成就 / 图鉴解锁都会产出钻石', big, dy0 + 440, 10, T.faint, 'center', 600, false);
   }
 
@@ -991,7 +985,7 @@
     U.txt(ctx, 'Buff 已清空 · 基因永久保留 · 关卡进度已保存', 640, py + 296, 10, T.soft, 'center', 600, false);
 
     var claimLock = !!r.claimed;
-    U.btn(ctx, 'stage-double', px + 30, py + 316, 250, 48, claimLock ? (r.doubled ? '三倍已领取 ✦' : '福利已领取') : '看广告 · 三倍奖励', {
+    U.btn(ctx, 'stage-double', px + 30, py + 316, 250, 48, claimLock ? (r.doubled ? '三倍已领取 ✦' : '福利已领取') : '免费 · 三倍奖励', {
       color: T.gold, disabled: claimLock, size: 12, textColor: '#6B4A00'
     });
     U.btn(ctx, 'stage-claim', px + 300, py + 316, 250, 48, claimLock ? '单倍已到账' : '单倍领取', {
@@ -1019,7 +1013,7 @@
       U.txt(ctx, st[0], x + 12, y + 22, 10, T.soft, 'left', 600, false);
       U.txt(ctx, st[1], x + 206, y + 22, 12, T.text, 'right', 800);
     });
-    U.btn(ctx, 'ad-revive', 426, 400, 428, 48, '看广告 · 城堡满血复活继续', { color: T.gold, size: 13, textColor: '#6B4A00' });
+    U.btn(ctx, 'ad-revive', 426, 400, 428, 48, '免费 · 城堡满血复活继续', { color: T.gold, size: 13, textColor: '#6B4A00' });
     U.btn(ctx, 'over-home', 426, 458, 208, 44, '回到首页', { color: T.accent2, size: 13 });
     U.btn(ctx, 'over-restart', 646, 458, 208, 44, '再来一局', { color: T.accent, size: 13 });
   }
@@ -1051,7 +1045,7 @@
     U.title(ctx, '选择画风 · 20 套', 640, 92, 28, T.text, 'center', T.panel);
     var freeN = SG.FREE_STYLES.length, gotN = 0;
     SG.STYLES.forEach(function (st) { if (SG.styleUnlocked(st.id)) gotN++; });
-    U.txt(ctx, '画风只影响外观，进度与数值完全通用 · 已解锁 ' + gotN + ' / 20 · 其余看广告解锁',
+    U.txt(ctx, '画风只影响外观，进度与数值完全通用 · 20 套全部免费开放 · 已解锁 ' + gotN + ' / 20',
       640, 122, 11, T.soft, 'center', 600, false);
 
     var cols = 5, cw = 196, chh = 112, gx = 16, gy = 10;
@@ -1083,7 +1077,7 @@
         if (on) U.txt(ctx, '✓ 当前', x + 96, y + 66, 11, T.accent, 'left', 800);
         else U.txt(ctx, '点击使用', x + 96, y + 66, 10, T.soft, 'left', 600, false);
       } else {
-        U.txt(ctx, '🔒 看广告解锁', x + 96, y + 66, 10, T.purple, 'left', 700, false);
+        U.txt(ctx, '免费解锁', x + 96, y + 66, 10, T.purple, 'left', 700, false);
       }
       if (!open) {
         ctx.save(); ctx.globalAlpha = .5;
@@ -1093,7 +1087,7 @@
       }
       SG.ui.reg('style-' + st.id, x, y, cw, chh, st.id);
     });
-    U.txt(ctx, '免费 3 套 · 其余 17 套各看一次广告即可永久解锁（不影响存档与排行）',
+    U.txt(ctx, '全部 20 套免费开放 · 随时切换 · 不影响存档与进度',
       640, 652, 10, T.soft, 'center', 600, false);
     /* 右上角关闭：手机上没 Esc，必须给一个随时能退出的按钮 */
     U.rect(ctx, 1152, 58, 30, 30, 15, T.field, T.line, 1.2, { shadow: false });

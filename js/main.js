@@ -160,7 +160,7 @@
   var pointer = { down: false, start: null, moved: false, region: null };
   function blocked() {
     var s = SG.state;
-    return s.home || SG.ui.stylePick || s.screen || s.gameOver || s.paused || s.stageClear || SG.ui.demoAd;
+    return s.home || SG.ui.stylePick || s.screen || s.gameOver || s.paused || s.stageClear;
   }
 
   function ensureAudio() {
@@ -269,21 +269,6 @@
     if (!id || id === 'modal-block') return;
     if (SG.audio) SG.audio.play('click');
 
-    /* ---- 广告演示 ----
-       只处理这一层：领奖（满 4 秒）、关闭（随时可走，不发奖励）。
-       空白处命中的是 demo-block，同样算关闭 —— 保证任何情况下都能退出。 */
-    if (SG.ui.demoAd) {
-      var ad = SG.ui.demoAd, dur = ad.dur || 4, ok = ad.t >= dur;
-      if (id === 'demo-claim') {
-        if (!ok) { ad.hintAt = performance.now() / 1000; return; }   /* 广告层自己给提示，toast 会被遮罩盖住 */
-      } else if (id !== 'demo-close' && id !== 'demo-block') {
-        return;   /* 理论上不会走到：全屏 block 挡住了其它区域 */
-      }
-      SG.ui.demoAd = null;
-      if (ad.cb) ad.cb(ok);
-      return;
-    }
-
     /* ---- 离线收益 ---- */
     if (s.offline) {
       if (id === 'offline-claim') {
@@ -300,14 +285,10 @@
       if (id === 'style-close') { SG.ui.stylePick = false; SG.ui.scroll = 0; return; }
       if (id && id.indexOf('style-') === 0) {
         var sid = id.slice(6);
-        if (SG.styleUnlocked(sid)) {
-          SG.setStyle(sid);
-          SG.ui.stylePick = false;
-          SG.ui.scroll = 0;
-          SG.toast('已切换画风：' + (SG.styleById(sid) || {}).name, '#7CBF79');
-        } else {
-          SG.unlockStyleByAd(sid);
-        }
+        SG.setStyle(sid);
+        SG.ui.stylePick = false;
+        SG.ui.scroll = 0;
+        SG.toast('已切换画风：' + (SG.styleById(sid) || {}).name, '#7CBF79');
       }
       return;
     }
@@ -336,7 +317,7 @@
 
     /* ---- 失败 ---- */
     if (s.gameOver) {
-      if (id === 'ad-revive') SG.watchAd('revive');
+      if (id === 'ad-revive') SG.freeReward('revive');
       else if (id === 'over-home') SG.backHome();
       else if (id === 'over-restart') { s.gameOver = false; SG.startRun(s.difficulty, s.endless, true); }
       return;
@@ -387,7 +368,7 @@
       if (id.indexOf('ach-tab-') === 0) { SG.ui.achFilter = id.slice(8); SG.ui.scroll = 0; return; }
       if (id.indexOf('gene-node-') === 0) { SG.ui.geneSel = id.slice(10); return; }
       if (id === 'gene-up') { SG.upgradeGene(SG.ui.geneSel || 'atk'); return; }
-      if (id === 'gene-ad') { SG.watchAd('gene'); return; }
+      if (id === 'gene-ad') { SG.freeReward('gene'); return; }
       if (id.indexOf('ms-') === 0) { SG.claimMilestone(+id.slice(3)); return; }
       if (id.indexOf('lb-kind-') === 0) { SG.ui.lbKind = id.slice(8); return; }
       if (id.indexOf('lb-period-') === 0) { SG.ui.lbPeriod = id.slice(10); return; }
@@ -410,10 +391,10 @@
 
     /* ---- 首页 ---- */
     if (s.home) {
-      if (id === 'coin-ad') { SG.watchAd('coin'); return; }
-      if (id === 'gem-ad') { SG.watchAd('gem'); return; }
-      if (id === 'coin') { SG.toast('击败哥布林、通关、签到都能获得金币', '#E3B85E'); return; }
-      if (id === 'gem') { SG.toast('钻石来自成就、图鉴解锁、通关与广告', '#84B6D6'); return; }
+      if (id === 'coin-ad') { SG.freeReward('coin'); return; }
+      if (id === 'gem-ad') { SG.freeReward('gem'); return; }
+      if (id === 'coin') { SG.toast('击败哥布林、通关、签到，或点 + 免费领取金币', '#E3B85E'); return; }
+      if (id === 'gem') { SG.toast('成就、图鉴解锁、通关，或点 + 免费领取钻石', '#84B6D6'); return; }
       if (id === 'carousel-prev' || id === 'carousel-next') {
         var n2 = SG.STYLES.length;
         if (SG.ui.browse == null) {
@@ -423,20 +404,11 @@
         return;
       }
       if (id === 'home-mail') { s.screen = 'mail'; SG.ui.mailSel = ''; return; }
-      if (id === 'style-gem') {
-        var stg2 = SG.STYLES[SG.ui.browse || 0];
-        if (stg2) SG.unlockStyleByGem(stg2.id);
-        return;
-      }
-      if (id === 'style-use' || id === 'style-unlock') {
+      if (id === 'style-use' || id === 'style-unlock' || id === 'style-gem') {
         var st2 = SG.STYLES[SG.ui.browse || 0];
         if (!st2) return;
-        if (SG.styleUnlocked(st2.id)) {
-          SG.setStyle(st2.id);
-          SG.toast('已切换到「' + st2.name + '」', '#7CBF79');
-        } else {
-          SG.unlockStyleByAd(st2.id);
-        }
+        SG.setStyle(st2.id);
+        SG.toast('已切换到「' + st2.name + '」', '#7CBF79');
         return;
       }
       if (id === 'lock-diff') { SG.toast('通过第 ' + SG.diffById(d).unlockStage + ' 关后解锁', '#D97A6A'); return; }
@@ -467,7 +439,7 @@
       case 'gem': SG.toast('钻石：成就、图鉴解锁、通关'); break;
       case 'kills': SG.toast('累计击杀 ' + SG.FMT(s.kills) + ' 只哥布林'); break;
       case 'buy': SG.buySlime(); break;
-      case 'hero-ad': SG.watchAd('hero'); break;
+      case 'hero-ad': SG.freeReward('hero'); break;
       case 'merge':
         if (SG.gridFull() || (s.selected < 0 && SG.gridFull())) SG.autoMerge();
         else if (s.selected >= 0 && s.grid[s.selected]) {
@@ -498,7 +470,7 @@
       case 'battle-empty': if (s.selected >= 0) SG.deploy(s.selected, d); else SG.toast('先选中史莱姆，或直接拖过来', '#E3B85E'); break;
       case 'battle-slime': SG.recall(d); break;
       case 'lever': case 'spin': SG.spinBuff(false); break;
-      case 'spin-ad': SG.watchAd('slot'); break;
+      case 'spin-ad': SG.freeReward('slot'); break;
       case 'hero-row': SG.ui.selectedHero = d + 1; SG.ui.galleryTab = 'slime'; s.screen = 'gallery'; SG.ui.scrollToSel = true; break;
     }
   }
@@ -528,9 +500,6 @@
   var last = 0, saveT = 0;
   function loop(ts) {
     var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
-    if (SG.ui.demoAd) {
-      SG.ui.demoAd.t += dt;
-    }
     var spd = (SG.state && SG.state.speed) || 1;
     SG.update(dt * spd);
     saveT += dt;
@@ -541,7 +510,6 @@
     applyTransform();
     SG.render(ctx);
     if (SG.postFx) SG.postFx(ctx);
-    if (SG.drawAdLayer) SG.drawAdLayer(ctx);   /* 广告永远最顶层，不会被任何面板盖住 */
     global.requestAnimationFrame(loop);
   }
 
@@ -569,11 +537,7 @@
     document.addEventListener('keydown', function (e) {
       var s = SG.state;
       if (e.key === 'Escape') {
-        if (SG.ui.demoAd) {   /* 广告层最高优先，Esc 直接关（不发奖励） */
-          var ad = SG.ui.demoAd; SG.ui.demoAd = null;
-          if (ad.cb) ad.cb(ad.t >= (ad.dur || 4));
-        }
-        else if (SG.ui.stylePick) SG.ui.stylePick = false;
+        if (SG.ui.stylePick) SG.ui.stylePick = false;
         else if (s.screen) s.screen = '';
         else if (s.paused) SG.togglePause();
       }
@@ -584,7 +548,7 @@
     if (!SG.state.stylePicked) {
       SG.state.stylePicked = true;
       SG.ui.browse = 0;
-      setTimeout(function () { SG.toast('用左侧 ‹ › 翻看 20 套画风，看中可解锁', '#B098D8'); }, 700);
+      setTimeout(function () { SG.toast('用左侧 ‹ › 翻看 20 套画风，全部免费使用', '#B098D8'); }, 700);
       SG.save();
     }
     var loading = document.getElementById('loading');

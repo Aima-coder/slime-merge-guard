@@ -308,7 +308,7 @@
     { id: 'recall', name: '收放自如', desc: '撤回一次战斗史莱姆', gem: 3, cat: 'grow', flag: 'recall', icon: '↺' },
     { id: 'sell', name: '会过日子', desc: '出售一只史莱姆换金币', gem: 3, cat: 'grow', flag: 'sell', icon: '◈' },
     { id: 'combo20', name: '连击达人', desc: '达成 20 连击', gem: 8, cat: 'battle', stat: 'bestCombo', goal: 20, icon: '≫' },
-    { id: 'ad', name: '看广告啦', desc: '观看一次完整广告', gem: 3, cat: 'collect', flag: 'ad', icon: '▶' },
+    { id: 'ad', name: '免费补给', desc: '免费领取一次道具', gem: 3, cat: 'collect', flag: 'free', icon: '✦' },
     { id: 'rich', name: '小富翁', desc: '拥有 20000 金币', gem: 6, cat: 'collect', stat: 'coins', goal: 20000, icon: '◉' },
     { id: 'wave50', name: '波次达人', desc: '累计通过 50 波', gem: 8, cat: 'battle', stat: 'waves', goal: 50, icon: '≋' },
     { id: 'boss1', name: '屠龙者', desc: '击败一只 BOSS 哥布林', gem: 10, cat: 'battle', flag: 'boss1', icon: '☠' },
@@ -338,7 +338,7 @@
     '一只小软糖', '图鉴收集狂', '手速怪', '零氪战神', '打工人别打我', '布丁骑士',
     '会飞的土豆', '柠檬精本精', '夜跑的猫', '蓝莓味的风', '肝帝本帝', '小马甲',
     '不氪也能玩', '摆烂冠军', '西瓜太郎', '键盘上的手', '早睡失败', '史莱姆之王',
-    '月卡党', '无限连击', '爱看广告', '软糖工厂', '冲鸭小分队', '银河系玩家',
+    '月卡党', '无限连击', '免费玩家', '软糖工厂', '冲鸭小分队', '银河系玩家',
     '云端存档', '一只咕咕', '糖果罐子', '番茄炒蛋', '周末战士', '拍照的鱼',
     '沉默的羔羊', '半夜上头', '微氪玩家', '首充党'
   ];

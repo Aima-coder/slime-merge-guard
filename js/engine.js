@@ -722,7 +722,7 @@
   /* ---------------- 主循环 ---------------- */
   SG.update = function (dt) {
     var s = SG.state;
-    if (s.home || s.gameOver || s.paused || s.screen || s.stageClear || SG.ui.demoAd || SG.ui.stylePick) {
+    if (s.home || s.gameOver || s.paused || s.screen || s.stageClear || SG.ui.stylePick) {
       SG.updateFx(dt);
       return;
     }
@@ -851,7 +851,7 @@
               s.baseHP = 0; s.gameOver = true;
               s.ifBestEndless = true;
               if (s.endless) s.endlessBest = Math.max(s.endlessBest || 0, s.wave);
-              SG.banner('城堡失守！', '看广告可以满血复活', '#D97A6A');
+              SG.banner('城堡失守！', '可以免费满血复活继续', '#D97A6A');
               if (SG.audio) SG.audio.play('lose');
               SG.save();
             }
@@ -968,11 +968,8 @@
   SG.doubleStageReward = function () {
     var s = SG.state;
     if (!s.stageClear || s.stageClear.claimed) return;
-    SG.watchAd('double', function () {
-      if (!s.stageClear) return;
-      SG.claimStageReward(3);
-      SG.toast('三倍福利到账！', '#E3B85E');
-    });
+    SG.claimStageReward(3);
+    SG.toast('三倍福利到账！', '#E3B85E');
   };
 
   /* ============================================================
@@ -981,17 +978,17 @@
   SG.MAIL_TEMPLATES = [
     {
       id: 'welcome', title: '欢迎来到史莱姆城堡', from: '开发者',
-      body: '谢谢你玩这款游戏。\n先送你 300 金币和 3 颗钻石，去合出第一只 Lv.5 吧。\n遇到打不过的关卡，记得用广告换一次三倍奖励。',
+      body: '谢谢你玩这款游戏。\n先送你 300 金币和 3 颗钻石，去合出第一只 Lv.5 吧。\n遇到打不过的关卡，可以免费满血复活，结算也能领三倍奖励。',
       coin: 300, gem: 3, always: true, icon: '♥'
     },
     {
       id: 'v103', title: 'V4.3 更新 · 20 套画风上线', from: '开发者',
-      body: '新增 16 套画风（哥特墨线 / 低多边形 / Y2K / 糖果 / HD-2D …）。\n每套都能看广告或 99 钻解锁。\n附赠一些金币，请笑纳。',
+      body: '新增 16 套画风（哥特墨线 / 低多边形 / Y2K / 糖果 / HD-2D …）。\n全部 20 套免费开放，随时切换。\n附赠一些金币，请笑纳。',
       coin: 500, gem: 2, always: true, icon: '✦'
     },
     {
       id: 'thanks', title: '谢谢你的支持', from: '开发者',
-      body: '每次你看一次广告，都是在帮我继续做下去。\n这份补给请收下，祝你早日合出 Lv.100。',
+      body: '无广告福利版，所有道具免费直领。\n这份补给请收下，祝你早日合出 Lv.100。',
       coin: 260, gem: 1, always: true, icon: '✿'
     }
   ];
@@ -1087,32 +1084,28 @@
     return true;
   };
 
-  SG.watchAd = function (type, onDone) {
-    var map = { slime: 'ad-slime', slot: 'ad-slot', gene: 'ad-gene', gem: 'ad-gem', revive: 'ad-revive', coin: 'ad-coin', hero: 'ad-hero', double: 'ad-double', skip: 'ad-skip', style: 'ad-style' };
-    SG.platform.showRewardAd(map[type], function (ok) {
-      if (!ok) { SG.toast('广告没看完，奖励没有发放哦', '#D97A6A'); return; }
-      SG.flagAchievement('ad');
-      switch (type) {
-        case 'slime': SG.buySlime(true); SG.toast('免费史莱姆 ×1', '#7CBF79'); break;
-        case 'slot': SG.state.slot.cd = 0; SG.spinBuff(true); SG.toast('免费摇一次老虎机', '#7CBF79'); break;
-        case 'gene': SG.state.gems += 1; SG.toast('钻石 +1', '#84B6D6'); break;
-        case 'revive': SG.state.baseHP = SG.state.maxBaseHP; SG.state.gameOver = false; SG.toast('城堡满血复活！', '#7CBF79'); break;
-        case 'coin': var n = 200 + SG.state.stage * 30; SG.state.coins += n; SG.toast('金币 +' + SG.FMT(n) + ' · 谢谢支持', '#E3B85E'); break;
-        case 'gem': SG.state.gems += 2; SG.toast('钻石 +2 · 谢谢支持', '#84B6D6'); break;
-        case 'style': break;   // 解锁逻辑在 unlockStyleByAd 的回调里
-        case 'hero':
-          var maxLv = Math.max(1, SG.state.maxLevel || 1);
-          if (SG.buySlime(true, maxLv)) SG.toast('获得 Lv.' + maxLv + ' 史莱姆！', '#B098D8');
-          break;
-        case 'heroX':
-          var next = 1; while (SG.state.unlocked[next]) next++;
-          if (next <= 100) { SG.unlockHero(next); SG.toast('免费解锁图鉴英雄！', '#7CBF79'); }
-          else SG.toast('图鉴已全部解锁！', '#E3B85E');
-          break;
-      }
-      SG.checkAchievements(); SG.save();
-      onDone && onDone();
-    });
+  /* 无广告版：原本看广告领取的道具一律免费直发，不接任何广告桥 */
+  SG.freeReward = function (type, onDone) {
+    switch (type) {
+      case 'slime': SG.buySlime(true); SG.toast('免费史莱姆 ×1', '#7CBF79'); break;
+      case 'slot': SG.state.slot.cd = 0; SG.spinBuff(true); SG.toast('免费摇一次老虎机', '#7CBF79'); break;
+      case 'gene': SG.state.gems += 3; SG.toast('免费钻石 +3', '#84B6D6'); break;
+      case 'revive': SG.state.baseHP = SG.state.maxBaseHP; SG.state.gameOver = false; SG.toast('城堡满血复活！', '#7CBF79'); break;
+      case 'coin': var n = 200 + SG.state.stage * 30; SG.state.coins += n; SG.toast('免费金币 +' + SG.FMT(n), '#E3B85E'); break;
+      case 'gem': SG.state.gems += 2; SG.toast('免费钻石 +2', '#84B6D6'); break;
+      case 'hero':
+        var maxLv = Math.max(1, SG.state.maxLevel || 1);
+        if (SG.buySlime(true, maxLv)) SG.toast('免费获得 Lv.' + maxLv + ' 史莱姆！', '#B098D8');
+        break;
+      case 'heroX':
+        var next = 1; while (SG.state.unlocked[next]) next++;
+        if (next <= 100) { SG.unlockHero(next); SG.toast('免费解锁图鉴英雄！', '#7CBF79'); }
+        else SG.toast('图鉴已全部解锁！', '#E3B85E');
+        break;
+    }
+    SG.flagAchievement('free');
+    SG.checkAchievements(); SG.save();
+    onDone && onDone();
   };
 
   SG.setSetting = function (key, val) {
@@ -1121,58 +1114,17 @@
     if (key === 'sfx' && SG.audio) SG.audio.setSfx(!!val);
     SG.save();
   };
+  /* 无广告版：20 套画风全部免费开放 */
   SG.styleUnlocked = function (id) {
-    var s = SG.state;
-    if (!s.unlockedStyles) s.unlockedStyles = { cozy: 1, pixel: 1, voxel: 1 };
-    var st = SG.styleById(id);
-    if (st && st.free) return true;
-    return !!s.unlockedStyles[id];
+    return !!SG.styleById(id);
   };
   SG.setStyle = function (id) {
     if (!SG.styleById(id)) return false;
-    if (!SG.styleUnlocked(id)) {
-      SG.toast('这套画风还没解锁 · 看广告即可获得', '#B098D8');
-      return false;
-    }
     SG.state.style = id;
     SG.state.stylePicked = true;
     if (!SG.state.styleSeen) SG.state.styleSeen = { cozy: 1 };
     SG.state.styleSeen[id] = 1;      // 用过的画风 → 该组图鉴解锁
     SG.save();
-    return true;
-  };
-  /* 钻石解锁一套画风（不想看广告的玩家用这条） */
-  SG.STYLE_GEM = 99;
-  SG.unlockStyleByGem = function (id) {
-    var s = SG.state;
-    var st = SG.styleById(id);
-    if (!st || st.free || SG.styleUnlocked(id)) return false;
-    if (s.gems < SG.STYLE_GEM) {
-      SG.toast('钻石不够（需要 ' + SG.STYLE_GEM + ' 钻）', '#D97A6A');
-      return false;
-    }
-    s.gems -= SG.STYLE_GEM;
-    if (!s.unlockedStyles) s.unlockedStyles = { cozy: 1, pixel: 1, voxel: 1 };
-    s.unlockedStyles[id] = 1;
-    SG.setStyle(id);
-    SG.banner('解锁画风 · ' + st.name, '花费 ' + SG.STYLE_GEM + ' 钻石，永久可用', st.theme.accent);
-    SG.save();
-    return true;
-  };
-
-  /* 看广告解锁一套画风 */
-  SG.unlockStyleByAd = function (id) {
-    var s = SG.state;
-    var st = SG.styleById(id);
-    if (!st || st.free || SG.styleUnlocked(id)) return false;
-    SG.watchAd('style', function () {
-      if (!s.unlockedStyles) s.unlockedStyles = { cozy: 1, pixel: 1, voxel: 1 };
-      s.unlockedStyles[id] = 1;
-      SG.setStyle(id);
-      if (SG.ui) { SG.ui.stylePick = false; SG.ui.scroll = 0; }   /* 解锁即收墙，别把人关在面板里 */
-      SG.banner('解锁画风 · ' + st.name, '感谢支持，随时可以在设置里切换', st.theme.accent);
-      SG.save();
-    });
     return true;
   };
   SG.cycleSpeed = function () {

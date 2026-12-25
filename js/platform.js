@@ -46,31 +46,6 @@
       try { if (env === 'wechat') global.wx.vibrateShort({ type: 'light' }); } catch (e) {}
       try { if (env === 'douyin') global.tt.vibrateShort({ type: 'light' }); } catch (e) {}
     },
-    /* 统一取广告位：key 可以是 'revive' 或 'ad-revive' */
-    adUnit: function (key) {
-      var k = ('' + (key || '')).replace(/^ad-/, '');
-      var t = (SG.AD_UNITS && (SG.AD_UNITS[env] || SG.AD_UNITS.web)) || {};
-      return t[k] || '';
-    },
-    showRewardAd: function (adUnitId, onDone) {
-      var p = env === 'wechat' ? global.wx : (env === 'douyin' ? global.tt : null);
-      if (p && !adUnitId) adUnitId = api.adUnit('');
-      if (p && adUnitId && p.createRewardedVideoAd) {
-        try {
-          var ad = p.createRewardedVideoAd({ adUnitId: adUnitId });
-          var closed = false;
-          var onClose = function (res) {
-            if (closed) return; closed = true;
-            if (ad.offClose) ad.offClose(onClose);
-            onDone(!!(res && (res.isEnded || res.end)));
-          };
-          ad.onClose(onClose);
-          ad.show().catch(function () { ad.load().then(function () { return ad.show(); }).catch(function () { onDone(false); }); });
-          return;
-        } catch (e) {}
-      }
-      SG.ui && SG.ui.showDemoAd(onDone);
-    },
     /* 分享（微信/抖音右上角菜单 + 主动调用） */
     share: function (opts) {
       var sh = SG.SHARE || {};
